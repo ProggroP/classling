@@ -44,6 +44,20 @@ python3 hochladen.py     # FTPS mirror to the host (asks for the password)
 `lib/config.local.php` (setup key) and `upload.ini` (FTP host and user) are local
 only. Details and decisions are in `PLAN.md` (German).
 
+## Settings classling passes to layerling
+
+The static export does not ask the server for defaults, so `class/open.php` sets these
+localStorage keys (same origin) before it opens layerling:
+
+| Key | Value | Why |
+|---|---|---|
+| `layerling.newDesignsOnServer` | `1` | new designs are saved in the user's server folder |
+| `layerling.language` | class or user language | only when layerling knows it and the user has not picked another one in layerling |
+| `layerling.installHintDismissed` | `1` | no "install as app" hint: the app would start without sign-in on classroom computers |
+| `layerling.persistentStorageAsked` | `1` | no "store data persistently?" prompt in Firefox: the server copy is the one that counts |
+
+If layerling ever renames one of these, the matching line in `open.php` needs to follow.
+
 ## Backup
 
 Everything worth keeping is in `data/` next to the web root: the database

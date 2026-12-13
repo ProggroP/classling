@@ -24,6 +24,9 @@ try {
   localStorage.setItem("layerling.newDesignsOnServer", "1");
   // Kein „Als App installieren“: die App startet ohne Anmeldung und bliebe auf Kursrechnern zurück.
   localStorage.setItem("layerling.installHintDismissed", "1");
+  // No "keep data persistently?" prompt in Firefox: the design that counts is on the server, the browser copy is
+  // only a working copy, and on shared classroom computers nobody should be asked this.
+  localStorage.setItem("layerling.persistentStorageAsked", "1");
   // Sprache nur setzen, wenn sie sich bei uns geändert hat oder layerling noch keine hat (nach dem Abmelden):
   // wer in layerling selbst eine andere Sprache wählt, behält sie.
   var sprache = <?= json_encode($fuerLayerling) ?>;
