@@ -40,7 +40,7 @@ def lokale_dateien(mit_check: bool) -> dict:
             for name in namen:
                 voll = os.path.join(wurzel, name)
                 rel = os.path.relpath(voll, HIER).replace(os.sep, "/")
-                if rel == "public/klasse/check.php" and not mit_check:
+                if rel == "public/class/check.php" and not mit_check:
                     continue
                 dateien[rel] = os.path.getsize(voll)
     return dateien

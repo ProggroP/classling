@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
-require_once dirname(__DIR__, 2) . '/lib/entwuerfe.php';
+require_once dirname(__DIR__, 2) . '/lib/designs.php';
 
 $wer = lehrer_pflicht();
 
@@ -15,7 +15,7 @@ if (!$klasse) {
     exit(t('error.no_class'));
 }
 $klasseId = (int) $klasse['id'];
-$selbst = 'klasse.php?id=' . $klasseId;
+$selbst = 'class.php?id=' . $klasseId;
 $fehler = null;
 
 $eigene = entwuerfe_in(benutzer_ordner($wer['kennung']));
@@ -153,7 +153,7 @@ function kachel(array $e, ?string $bild, ?string $link, string $unten): string
 
 kopf($klasse['name'], $wer);
 ?>
-<p><a href="<?= KURS_APP_PFAD ?>lehrer.php#klasse-<?= $klasseId ?>">← <?= th('teacher.heading') ?></a></p>
+<p><a href="<?= KURS_APP_PFAD ?>teacher.php#class-<?= $klasseId ?>">← <?= th('teacher.heading') ?></a></p>
 <div class="klasse-kopf">
   <h1><?= h($klasse['name']) ?><?= $klasse['aktiv'] ? '' : ' ' . h(t('teacher.paused_suffix')) ?></h1>
   <span class="code-anzeige" title="<?= h(t('login.class_code')) ?>"><?= h($klasse['code']) ?></span>

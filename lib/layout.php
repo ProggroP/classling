@@ -2,7 +2,7 @@
 // Gemeinsamer Seitenrahmen im Stil der layerling-Startseite.
 declare(strict_types=1);
 
-require_once __DIR__ . '/sitzung.php';
+require_once __DIR__ . '/session.php';
 
 const KURS_NAME = 'classling';
 
@@ -36,7 +36,7 @@ function kopf(string $titel, ?array $wer = null, string $klasse = ''): void
   <?php if ($wer !== null): ?>
   <div class="topbar-actions">
     <span><?= h($wer['anzeige']) ?><?= isset($wer['klasse']) ? ' · ' . h($wer['klasse']) : '' ?></span>
-    <form method="post" action="<?= $basis ?>abmelden.php"><?= csrf_feld() ?><button class="knopf"><?= th('nav.logout') ?></button></form>
+    <form method="post" action="<?= $basis ?>logout.php"><?= csrf_feld() ?><button class="knopf"><?= th('nav.logout') ?></button></form>
   </div>
   <?php endif; ?>
 </header>

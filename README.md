@@ -20,7 +20,7 @@ outside the web root in `vendor/`.
 
 ```
 public/            web root (built, not in git): layerling export + our store.php
-public/klasse/     the class management app (copied from app/)
+public/class/     the class management app (copied from app/)
 lib/               shared PHP (config, DB, session, layout), outside the web root
 vendor/            layerling's original store.php (built, not in git)
 daten/             SQLite DB, sessions, designs (server only, not in git)

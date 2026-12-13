@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Baut public/ zusammen: layerling-Export an der Wurzel, davor unser store.php, unsere App unter /klasse/.
+# Baut public/ zusammen: layerling-Export an der Wurzel, davor unser store.php, unsere App unter /class/.
 # Aufruf aus WSL:
 #   ./bauen.sh                    nur die App neu kopieren (schnell)
 #   ./bauen.sh --editor [pfad]    auch den layerling-Export neu einbauen (Standard: Export im Klon)
@@ -28,14 +28,14 @@ rm -f "$ziel/store-layerling.php" "$ziel/LAYERLING_VERSION.txt"
 cp "$hier/app/store.php" "$ziel/store.php"
 cp "$hier/server/public.htaccess" "$ziel/.htaccess"
 cp "$hier/server/user.ini" "$ziel/.user.ini"
-rm -rf "$ziel/klasse"
-mkdir -p "$ziel/klasse"
+rm -rf "$ziel/class" "$ziel/klasse"
+mkdir -p "$ziel/class"
 for f in "$hier"/app/*; do
     [ "$(basename "$f")" = "store.php" ] && continue
-    cp "$f" "$ziel/klasse/"
+    cp "$f" "$ziel/class/"
 done
-cp "$hier/server/klasse.htaccess" "$ziel/klasse/.htaccess"
-cp "$hier/server/user.ini" "$ziel/klasse/.user.ini"
+cp "$hier/server/class.htaccess" "$ziel/class/.htaccess"
+cp "$hier/server/user.ini" "$ziel/class/.user.ini"
 
 # lib/, daten/ und vendor/ liegen neben dem Webroot; falls doch einmal erreichbar, sperren.
 mkdir -p "$hier/daten"
@@ -44,7 +44,7 @@ for d in lib daten vendor lang; do
 done
 
 php "$hier/tools/i18n-check.php" | tail -1
-for f in "$ziel/store.php" "$ziel"/klasse/*.php "$hier"/lib/*.php; do
+for f in "$ziel/store.php" "$ziel"/class/*.php "$hier"/lib/*.php; do
     php -l "$f" > /dev/null || exit 1
 done
 echo "App eingebaut, PHP-Syntax in Ordnung."

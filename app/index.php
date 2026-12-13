@@ -6,12 +6,12 @@ require_once dirname(__DIR__, 2) . '/lib/layout.php';
 
 $anzahlLehrer = (int) db()->query('SELECT COUNT(*) FROM lehrer')->fetchColumn();
 if ($anzahlLehrer === 0) {
-    umleiten('einrichten.php');
+    umleiten('setup.php');
 }
 
 $wer = angemeldet();
 if ($wer !== null && $wer['rolle'] === 'lehrer') {
-    umleiten('lehrer.php');
+    umleiten('teacher.php');
 }
 if ($wer !== null) {
     // Startseite der Teilnehmenden: von hier geht es zu layerling, hier ändert man den Spitznamen und meldet sich ab.
@@ -34,7 +34,7 @@ if ($wer !== null) {
 <h1><?= th('student.hello', ['name' => $wer['anzeige']]) ?></h1>
 <div class="karte">
   <p><?= th('student.intro', ['class' => $wer['klasse']]) ?></p>
-  <a class="knopf haupt gross" href="<?= KURS_APP_PFAD ?>weiter.php"><?= th('nav.open_layerling') ?></a>
+  <a class="knopf haupt gross" href="<?= KURS_APP_PFAD ?>open.php"><?= th('nav.open_layerling') ?></a>
 </div>
 <div class="hinweis" style="margin-top: 16px"><?= th('student.logout_hint', ['address' => ($_SERVER['HTTP_HOST'] ?? '') . KURS_APP_PFAD]) ?></div>
 <details class="karte aufklapper"<?= $fehler !== null ? ' open' : '' ?>>
@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $lehrer = $stmt->fetch();
             if ($lehrer && password_verify($passwort, $lehrer['passwort_hash'])) {
                 anmelden('lehrer', (int) $lehrer['id']);
-                umleiten('lehrer.php');
+                umleiten('teacher.php');
             }
             fehlversuch_merken($sperre);
             $fehler = t('login.teacher_wrong');
@@ -112,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($teilnehmer !== null) {
             db()->prepare("UPDATE teilnehmer SET zuletzt = datetime('now') WHERE id = ?")->execute([$teilnehmer['id']]);
             anmelden('teilnehmer', (int) $teilnehmer['id']);
-            umleiten('weiter.php');
+            umleiten('open.php');
         }
         if ($fehler === null) {
             fehlversuch_merken($sperre);

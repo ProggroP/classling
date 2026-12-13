@@ -1,6 +1,0 @@
-# classling: wird von bauen.sh als public/klasse/.htaccess abgelegt.
-# Die Wurzel sperrt alle .php außer store.php; hier unter /klasse/ laufen unsere Seiten.
-DirectoryIndex index.php
-<FilesMatch "\.php$">
-    Require all granted
-</FilesMatch>

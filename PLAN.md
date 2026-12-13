@@ -257,3 +257,8 @@ App als eigenes Repo führen (`ProggroP/…`, privat oder öffentlich).
   Getestet: layerling öffnet nach Wechsel auf Deutsch bzw. Englisch in der
   jeweiligen Sprache.
 - `check.php` ist noch deutsch (nur für die Einrichtung).
+- **Englische Namen** (13.12.2026): App unter `/class/` statt `/klasse/`
+  (alte Adresse leitet per `.htaccess` weiter), Seiten `setup.php`,
+  `teacher.php`, `class.php`, `open.php`, `logout.php`, in `lib/`
+  `session.php` und `designs.php`. Funktionen, Variablen und Kommentare
+  im Code bleiben deutsch.

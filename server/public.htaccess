@@ -7,11 +7,14 @@ Options -Indexes
 #  dann meldet layerling beim Server-Ordner „Bitte zuerst anmelden.“)
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    # Alte Adresse /klasse/ (bis 13.12.2026), etwa von Zetteln: zur neuen.
+    RewriteRule ^klasse/?$ /class/ [R=301,L]
+    RewriteRule ^klasse/(index|lehrer|klasse|einrichten)\.php$ /class/ [R=301,L]
     RewriteCond %{HTTP_COOKIE} !(^|;\s*)kurs=
-    RewriteRule ^(index\.html)?$ /klasse/ [R=302,L]
+    RewriteRule ^(index\.html)?$ /class/ [R=302,L]
 </IfModule>
 
-# Nur unsere beiden PHP-Einstiege laufen: store.php an der Wurzel und alles unter /klasse/.
+# Nur unsere beiden PHP-Einstiege laufen: store.php an der Wurzel und alles unter /class/.
 # Ein anderes .php im Webroot (etwa aus einem künftigen layerling-Export) bleibt gesperrt.
 <FilesMatch "\.php$">
     Require all denied
@@ -25,7 +28,7 @@ Options -Indexes
     Header always set Referrer-Policy "same-origin"
 </IfModule>
 
-# PHP-Einstellungen nicht ausliefern (gilt auch für /klasse/.user.ini).
+# PHP-Einstellungen nicht ausliefern (gilt auch für /class/.user.ini).
 <Files ".user.ini">
     Require all denied
 </Files>

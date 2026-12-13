@@ -240,7 +240,7 @@ function teilnehmer_anlegen(int $klasseId, string $code, string $spitzname): arr
     db()->prepare('INSERT INTO teilnehmer (klasse_id, spitzname, kennung) VALUES (?, ?, ?)')
         ->execute([$klasseId, $spitzname, $kennung]);
     // Wer neu dazukommt, bekommt gleich die Startentwürfe der Klasse.
-    require_once __DIR__ . '/entwuerfe.php';
+    require_once __DIR__ . '/designs.php';
     vorlagen_geben($klasseId, $kennung);
     return ['id' => (int) db()->lastInsertId(), 'spitzname' => $spitzname, 'kennung' => $kennung];
 }

@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             db()->prepare('INSERT INTO klasse (lehrer_id, name, code, selbst_beitreten, sprache) VALUES (?, ?, ?, ?, ?)')
                 ->execute([$wer['id'], $name, $code, isset($_POST['selbst']) ? 1 : 0, sprache()]);
             meldung(t('teacher.class_created', ['name' => $name, 'code' => $code]));
-            umleiten('lehrer.php#klasse-' . db()->lastInsertId());
+            umleiten('teacher.php#class-' . db()->lastInsertId());
 
         case 'teilnehmer_neu':
             $k = eigene_klasse($wer['id'], $klasseId);
@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 break;
             }
             meldung($neu ? t('teacher.added', ['names' => implode(', ', $neu)]) : t('teacher.added_none'));
-            umleiten('lehrer.php#klasse-' . $k['id']);
+            umleiten('teacher.php#class-' . $k['id']);
 
         case 'teilnehmer_umbenennen':
             $k = eigene_klasse($wer['id'], $klasseId);
@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([(int) ($_POST['teilnehmer'] ?? 0), $k['id']]);
             $alt = $stmt->fetchColumn();
             if ($alt === false) {
-                umleiten('lehrer.php#klasse-' . $k['id']);
+                umleiten('teacher.php#class-' . $k['id']);
             }
             $neuName = spitzname_bereinigen((string) ($_POST['spitzname'] ?? ''));
             $fehler = $neuName === $alt ? null : spitzname_aendern((int) $_POST['teilnehmer'], (int) $k['id'], $neuName);
@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($neuName !== $alt) {
                 meldung(t('teacher.renamed', ['old' => $alt, 'new' => $neuName]));
             }
-            umleiten('lehrer.php#klasse-' . $k['id']);
+            umleiten('teacher.php#class-' . $k['id']);
 
         case 'teilnehmer_weg':
             $k = eigene_klasse($wer['id'], $klasseId);
@@ -109,18 +109,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ->execute([(int) $_POST['teilnehmer'], $k['id']]);
                 meldung(t('teacher.removed', ['name' => $spitzname]));
             }
-            umleiten('lehrer.php#klasse-' . $k['id']);
+            umleiten('teacher.php#class-' . $k['id']);
 
         case 'aktiv':
             $k = eigene_klasse($wer['id'], $klasseId);
             db()->prepare('UPDATE klasse SET aktiv = 1 - aktiv WHERE id = ?')->execute([$k['id']]);
             meldung(t($k['aktiv'] ? 'teacher.paused' : 'teacher.reopened', ['name' => $k['name']]));
-            umleiten('lehrer.php#klasse-' . $k['id']);
+            umleiten('teacher.php#class-' . $k['id']);
 
         case 'selbst':
             $k = eigene_klasse($wer['id'], $klasseId);
             db()->prepare('UPDATE klasse SET selbst_beitreten = 1 - selbst_beitreten WHERE id = ?')->execute([$k['id']]);
-            umleiten('lehrer.php#klasse-' . $k['id']);
+            umleiten('teacher.php#class-' . $k['id']);
 
         case 'sprache':
             $k = eigene_klasse($wer['id'], $klasseId);
@@ -129,20 +129,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 db()->prepare('UPDATE klasse SET sprache = ? WHERE id = ?')->execute([$code, $k['id']]);
                 meldung(t('teacher.language_set', ['name' => $k['name'], 'language' => sprachen()[$code]]));
             }
-            umleiten('lehrer.php#klasse-' . $k['id']);
+            umleiten('teacher.php#class-' . $k['id']);
 
         case 'code_neu':
             $k = eigene_klasse($wer['id'], $klasseId);
             $code = neuer_klassencode();
             db()->prepare('UPDATE klasse SET code = ? WHERE id = ?')->execute([$code, $k['id']]);
             meldung(t('teacher.new_code', ['name' => $k['name'], 'code' => $code]));
-            umleiten('lehrer.php#klasse-' . $k['id']);
+            umleiten('teacher.php#class-' . $k['id']);
 
         case 'klasse_weg':
             $k = eigene_klasse($wer['id'], $klasseId);
             db()->prepare('DELETE FROM klasse WHERE id = ?')->execute([$k['id']]);
             meldung(t('teacher.class_deleted', ['name' => $k['name']]));
-            umleiten('lehrer.php');
+            umleiten('teacher.php');
 
         default:
             http_response_code(400);
@@ -164,7 +164,7 @@ kopf(t('teacher.title'), $wer);
 ?>
 <div class="zeile" style="justify-content: space-between">
   <h1><?= th('teacher.heading') ?></h1>
-  <a class="knopf haupt" href="<?= KURS_APP_PFAD ?>weiter.php"><?= th('nav.open_layerling') ?></a>
+  <a class="knopf haupt" href="<?= KURS_APP_PFAD ?>open.php"><?= th('nav.open_layerling') ?></a>
 </div>
 <p class="gedaempft"><?= th('teacher.students_folder_hint') ?></p>
 <?php if ($fehler !== null && $fehlerKlasse === null): ?>
@@ -183,7 +183,7 @@ kopf(t('teacher.title'), $wer);
 </form>
 
 <?php foreach ($klassen as $k): $tn = $teilnehmerJeKlasse[$k['id']]; $kid = (int) $k['id']; ?>
-<details class="karte klasse <?= $k['aktiv'] ? '' : 'ruht' ?>" id="klasse-<?= $kid ?>"<?= $fehlerKlasse === $kid ? ' open' : '' ?>>
+<details class="karte klasse <?= $k['aktiv'] ? '' : 'ruht' ?>" id="class-<?= $kid ?>"<?= $fehlerKlasse === $kid ? ' open' : '' ?>>
   <summary class="klasse-kopf">
     <span class="pfeil" aria-hidden="true"></span>
     <span class="klasse-titel">
@@ -198,7 +198,7 @@ kopf(t('teacher.title'), $wer);
   <?php endif; ?>
 
   <div class="zeile">
-    <a class="knopf haupt" href="<?= KURS_APP_PFAD ?>klasse.php?id=<?= $kid ?>"><?= th('teacher.designs') ?></a>
+    <a class="knopf haupt" href="<?= KURS_APP_PFAD ?>class.php?id=<?= $kid ?>"><?= th('teacher.designs') ?></a>
     <?php foreach ([
         'aktiv'    => $k['aktiv'] ? 'teacher.pause' : 'teacher.reopen',
         'selbst'   => $k['selbst_beitreten'] ? 'teacher.forbid_self_join' : 'teacher.allow_self_join_button',
@@ -262,7 +262,7 @@ kopf(t('teacher.title'), $wer);
 </details>
 <?php endforeach; ?>
 <script>
-// Nach einer Aktion (Adresse endet auf #klasse-N) diese Klasse aufgeklappt zeigen.
+// Nach einer Aktion (Adresse endet auf #class-N) diese Klasse aufgeklappt zeigen.
 (function () {
   var d = location.hash && document.getElementById(location.hash.slice(1));
   if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView({ block: 'start' }); }

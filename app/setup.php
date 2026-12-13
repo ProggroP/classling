@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ->execute([$name, $benutzername, 'lehrer-' . kennung_teil($benutzername), password_hash($passwort, PASSWORD_DEFAULT)]);
         anmelden('lehrer', (int) db()->lastInsertId());
         meldung(t('setup.welcome'));
-        umleiten('lehrer.php');
+        umleiten('teacher.php');
     }
 }
 

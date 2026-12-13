@@ -19,8 +19,9 @@ pruefe() { # Beschreibung, erwarteter Status (Regex), Adresse, weitere curl-Argu
 
 echo "Prüfe $U"
 pruefe "/ ohne Anmeldung leitet zur Anmeldung"           "302"      "$U/"
-pruefe "/klasse/ erreichbar"                             "200|302"  "$U/klasse/"
-pruefe "einrichten.php ohne Schlüssel gesperrt"           "403|302"  "$U/klasse/einrichten.php"
+pruefe "alte Adresse /klasse/ leitet weiter"               "301"      "$U/klasse/"
+pruefe "/class/ erreichbar"                             "200|302"  "$U/class/"
+pruefe "setup.php ohne Schlüssel gesperrt"           "403|302"  "$U/class/setup.php"
 pruefe "store.php ohne Anmeldung abgewiesen"             "401"      "$U/store.php"
 pruefe "store.php mit gefälschtem Header abgewiesen"     "401"      "$U/store.php" -H "X-Kurs-User: lehrer-axel"
 pruefe "Original store-layerling.php nicht im Webroot"   "403|404"  "$U/store-layerling.php"
@@ -34,9 +35,9 @@ pruefe ".user.ini nicht lesbar"                          "403|404"  "$U/.user.in
 pruefe ".htaccess nicht lesbar"                          "403|404"  "$U/.htaccess"
 pruefe "Verzeichnisliste aus"                            "403|404"  "$U/_next/"
 pruefe "layerling-Dateien kommen an"                     "200"      "$U/manifest.webmanifest"
-pruefe "http leitet auf https"                           "301|302|308"  "${U/https:/http:}/klasse/"
+pruefe "http leitet auf https"                           "301|302|308"  "${U/https:/http:}/class/"
 
-kopf=$(curl -sI "$U/klasse/" | tr -d '\r')
+kopf=$(curl -sI "$U/class/" | tr -d '\r')
 if grep -qi '^set-cookie: kurs=.*secure' <<<"$kopf" || ! grep -qi '^set-cookie: kurs=' <<<"$kopf"; then
     echo "  ok    Sitzungs-Cookie nur über HTTPS (secure)"
 else

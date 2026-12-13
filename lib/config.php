@@ -8,11 +8,11 @@ if (is_file(__DIR__ . '/config.local.php')) {
 
 /**
  * layerling muss an der Wurzel einer Adresse liegen (README: kein Unterordner). Die App liegt deshalb
- * im Unterordner /klasse/ derselben Adresse; das Sitzungs-Cookie gilt für die ganze Adresse, damit
+ * im Unterordner /class/ derselben Adresse; das Sitzungs-Cookie gilt für die ganze Adresse, damit
  * store.php an der Wurzel es sieht.
  */
 defined('KURS_COOKIE_PFAD') || define('KURS_COOKIE_PFAD', '/');
-defined('KURS_APP_PFAD') || define('KURS_APP_PFAD', '/klasse/');
+defined('KURS_APP_PFAD') || define('KURS_APP_PFAD', '/class/');
 
 /** Datenordner außerhalb des Webroots. */
 defined('KURS_DATEN') || define('KURS_DATEN', dirname(__DIR__) . DIRECTORY_SEPARATOR . 'daten');
