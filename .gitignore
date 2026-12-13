@@ -1,0 +1,6 @@
+public/
+daten/
+lib/config.local.php
+vendor/
+upload.ini
+EINRICHTEN.txt

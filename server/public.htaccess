@@ -1,0 +1,31 @@
+# Kurswerkstatt (kurs.kark.org): wird von bauen.sh als public/.htaccess abgelegt.
+
+Options -Indexes
+
+# Ohne Sitzungs-Cookie zur Anmeldung statt in ein layerling, das nicht speichern darf.
+# (Hat der Service Worker die Startseite schon im Cache, kommt die Anfrage hier nicht an;
+#  dann meldet layerling beim Server-Ordner „Bitte zuerst anmelden.“)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_COOKIE} !(^|;\s*)kurs=
+    RewriteRule ^(index\.html)?$ /klasse/ [R=302,L]
+</IfModule>
+
+# Nur unsere beiden PHP-Einstiege laufen: store.php an der Wurzel und alles unter /klasse/.
+# Ein anderes .php im Webroot (etwa aus einem künftigen layerling-Export) bleibt gesperrt.
+<FilesMatch "\.php$">
+    Require all denied
+</FilesMatch>
+<Files "store.php">
+    Require all granted
+</Files>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "same-origin"
+</IfModule>
+
+# PHP-Einstellungen nicht ausliefern (gilt auch für /klasse/.user.ini).
+<Files ".user.ini">
+    Require all denied
+</Files>
