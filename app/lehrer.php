@@ -147,7 +147,7 @@ kopf('Kursleitung', $wer);
 </form>
 
 <?php foreach ($klassen as $k): $tn = $teilnehmerJeKlasse[$k['id']]; ?>
-<details class="karte klasse <?= $k['aktiv'] ? '' : 'ruht' ?>" id="klasse-<?= (int) $k['id'] ?>"<?= count($klassen) === 1 ? ' open' : '' ?>>
+<details class="karte klasse <?= $k['aktiv'] ? '' : 'ruht' ?>" id="klasse-<?= (int) $k['id'] ?>">
   <summary class="klasse-kopf">
     <span class="pfeil" aria-hidden="true"></span>
     <span class="klasse-titel">

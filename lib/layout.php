@@ -21,7 +21,7 @@ function kopf(string $titel, ?array $wer = null, string $klasse = ''): void
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= h($titel) ?> – <?= KURS_NAME ?></title>
-<link rel="stylesheet" href="<?= $basis ?>kurs.css">
+<link rel="stylesheet" href="<?= h(css_adresse()) ?>">
 </head>
 <body>
 <header class="topbar">
@@ -55,4 +55,13 @@ function fuss(): void
 </body>
 </html>
 <?php
+}
+
+/** Adresse der kurs.css mit Version, damit Browser und Cloudflare nach einem Upload die neue Datei holen. */
+function css_adresse(): string
+{
+    $datei = __DIR__ . '/../public' . KURS_APP_PFAD . 'kurs.css';
+    $echt = ($_SERVER['DOCUMENT_ROOT'] ?? '') . KURS_APP_PFAD . 'kurs.css';
+    $zeit = @filemtime(is_file($echt) ? $echt : $datei);
+    return KURS_APP_PFAD . 'kurs.css' . ($zeit ? '?v=' . $zeit : '');
 }

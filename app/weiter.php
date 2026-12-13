@@ -13,7 +13,7 @@ header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store');
 ?><!DOCTYPE html>
 <html lang="de">
-<head><meta charset="utf-8"><title>layerling wird geöffnet …</title><link rel="stylesheet" href="<?= KURS_APP_PFAD ?>kurs.css"></head>
+<head><meta charset="utf-8"><title>layerling wird geöffnet …</title><link rel="stylesheet" href="<?= h(css_adresse()) ?>"></head>
 <body>
 <main class="seite schmal"><p>layerling wird geöffnet …</p><p><a href="/">Weiter</a></p></main>
 <script>

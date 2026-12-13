@@ -17,7 +17,7 @@ header('Cache-Control: no-store');
 // entfernen, und jede Anmeldung im Kursraum lüde alles neu.
 ?><!DOCTYPE html>
 <html lang="de">
-<head><meta charset="utf-8"><title>Abgemeldet</title><link rel="stylesheet" href="<?= KURS_APP_PFAD ?>kurs.css"></head>
+<head><meta charset="utf-8"><title>Abgemeldet</title><link rel="stylesheet" href="<?= h(css_adresse()) ?>"></head>
 <body>
 <main class="seite schmal"><p>Du wirst abgemeldet …</p></main>
 <script>
