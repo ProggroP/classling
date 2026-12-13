@@ -10,7 +10,7 @@ Options -Indexes
     # Alte Adresse /klasse/ (bis 13.12.2026), etwa von Zetteln: zur neuen.
     RewriteRule ^klasse/?$ /class/ [R=301,L]
     RewriteRule ^klasse/(index|lehrer|klasse|einrichten)\.php$ /class/ [R=301,L]
-    RewriteCond %{HTTP_COOKIE} !(^|;\s*)kurs=
+    RewriteCond %{HTTP_COOKIE} !(^|;\s*)classling=
     RewriteRule ^(index\.html)?$ /class/ [R=302,L]
 </IfModule>
 

@@ -13,13 +13,13 @@ function sitzung_starten(): void
     $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
     // Eigener Ordner und eigene Lebensdauer: Der PHP-Standard räumt nach 24 Minuten ab, und layerling
     // speichert erst, wenn sich etwas ändert. Wer länger nachdenkt, verlöre sonst beim Speichern die Sitzung.
-    $ordner = KURS_DATEN . DIRECTORY_SEPARATOR . 'sitzungen';
+    $ordner = KURS_DATEN . DIRECTORY_SEPARATOR . 'sessions';
     if (!is_dir($ordner)) {
         mkdir($ordner, 0770, true);
     }
     session_save_path($ordner);
     ini_set('session.gc_maxlifetime', (string) KURS_LEERLAUF_SEKUNDEN);
-    session_name('kurs');
+    session_name('classling');
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => KURS_COOKIE_PFAD,

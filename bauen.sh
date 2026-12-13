@@ -37,9 +37,9 @@ done
 cp "$hier/server/class.htaccess" "$ziel/class/.htaccess"
 cp "$hier/server/user.ini" "$ziel/class/.user.ini"
 
-# lib/, daten/ und vendor/ liegen neben dem Webroot; falls doch einmal erreichbar, sperren.
-mkdir -p "$hier/daten"
-for d in lib daten vendor lang; do
+# lib/, data/, vendor/ und lang/ liegen neben dem Webroot; falls doch einmal erreichbar, sperren.
+mkdir -p "$hier/data"
+for d in lib data vendor lang; do
     printf 'Require all denied\n' > "$hier/$d/.htaccess"
 done
 

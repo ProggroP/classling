@@ -155,7 +155,7 @@ Gefunden:
    Teilnehmer auf Lehrerseite → umgeleitet, ruhende Klasse → store.php 401,
    selbst beitreten, Sperre nach 10 Fehlversuchen je IP, Abmelden räumt auf,
    neuer Entwurf aus dem Tab „Browser“ landet trotzdem auf dem Server.
-   Lokaler Testzugang der Kursleitung in `daten/TESTZUGANG.txt`.
+   Lokaler Testzugang der Kursleitung in `data/TEST-LOGIN.txt`.
    Offen: Sperre zählt je IP. Im Kursraum hinter einem NAT teilen sich alle
    eine IP, zehn Vertipper sperren dann alle; vor dem Kurs auf Code+IP oder
    höhere Grenze umstellen.

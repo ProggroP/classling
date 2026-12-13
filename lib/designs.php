@@ -17,7 +17,7 @@ function benutzer_ordner(string $kennung): string
 /** Ordner, in dem die Startentwürfe einer Klasse aufbewahrt werden. */
 function vorlagen_ordner(int $klasseId): string
 {
-    return KURS_DATEN . DIRECTORY_SEPARATOR . 'vorlagen' . DIRECTORY_SEPARATOR . $klasseId;
+    return KURS_DATEN . DIRECTORY_SEPARATOR . 'starters' . DIRECTORY_SEPARATOR . $klasseId;
 }
 
 /** Wie store.php: Größe und Änderungszeit in Mikrosekunden, hexadezimal. */

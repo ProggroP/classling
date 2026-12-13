@@ -7,7 +7,7 @@ require_once __DIR__ . '/config.php';
 
 defined('KURS_STANDARD_SPRACHE') || define('KURS_STANDARD_SPRACHE', 'en');
 const KURS_SPRACH_ORDNER = __DIR__ . '/../lang';
-const KURS_SPRACH_COOKIE = 'kurs_lang';
+const KURS_SPRACH_COOKIE = 'classling_lang';
 
 /** Sprachen, die layerling selbst kennt (apps/web/src/lib/languages.ts). Nur diese reichen wir an layerling weiter. */
 const LAYERLING_SPRACHEN = ['en', 'ms', 'cs', 'da', 'de', 'es', 'fr', 'it', 'hu', 'nl', 'nb', 'pl', 'pt-pt', 'pt-br',

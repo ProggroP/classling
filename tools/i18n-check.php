@@ -44,6 +44,7 @@ function load(string $file): ?array
 
 // Keys used in the code: t('…') and th('…'), also inside ternaries like th($x ? 'a' : 'b').
 $used = [];
+$maybe = [];
 $files = array_merge(glob($root . '/app/*.php') ?: [], glob($root . '/lib/*.php') ?: []);
 foreach ($files as $file) {
     $code = (string) file_get_contents($file);
@@ -59,15 +60,26 @@ foreach ($files as $file) {
     foreach ($m2 as $hit) {
         $used[$hit[1]] = $used[$hit[2]] = true;
     }
+    // Keys as array values ('code_neu' => 'teacher.new_code_button'); checked against the prefixes below,
+    // so that file names like 'classling.sqlite' do not count.
     preg_match_all("/=>\\s*'([a-z]+\\.[a-z0-9_.]+)'/", $code, $m3);
     foreach ($m3[1] as $key) {
-        $used[$key] = true;
+        $maybe[$key] = true;
     }
 }
 
 $en = load($langDir . '/en.json');
 if ($en === null) {
     exit(1);
+}
+$prefixes = [];
+foreach (array_keys($en) as $key) {
+    $prefixes[strtok($key, '.')] = true;
+}
+foreach (array_keys($maybe) as $key) {
+    if (isset($prefixes[strtok($key, '.')])) {
+        $used[$key] = true;
+    }
 }
 foreach (array_keys($used) as $key) {
     if (!array_key_exists($key, $en)) {

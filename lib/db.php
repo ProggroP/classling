@@ -14,7 +14,7 @@ function db(): PDO
     if (!is_dir(KURS_DATEN)) {
         mkdir(KURS_DATEN, 0770, true);
     }
-    $pdo = new PDO('sqlite:' . KURS_DATEN . DIRECTORY_SEPARATOR . 'kurs.sqlite', null, null, [
+    $pdo = new PDO('sqlite:' . KURS_DATEN . DIRECTORY_SEPARATOR . 'classling.sqlite', null, null, [
         PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);

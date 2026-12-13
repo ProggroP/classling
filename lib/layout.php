@@ -81,11 +81,11 @@ function sprachwahl(): string
     return $html . '</select> <noscript><button class="knopf">OK</button></noscript></form>';
 }
 
-/** Adresse der kurs.css mit Version, damit Browser und Cloudflare nach einem Upload die neue Datei holen. */
+/** Adresse der classling.css mit Version, damit Browser und Cloudflare nach einem Upload die neue Datei holen. */
 function css_adresse(): string
 {
-    $datei = __DIR__ . '/../public' . KURS_APP_PFAD . 'kurs.css';
-    $echt = ($_SERVER['DOCUMENT_ROOT'] ?? '') . KURS_APP_PFAD . 'kurs.css';
+    $datei = __DIR__ . '/../public' . KURS_APP_PFAD . 'classling.css';
+    $echt = ($_SERVER['DOCUMENT_ROOT'] ?? '') . KURS_APP_PFAD . 'classling.css';
     $zeit = @filemtime(is_file($echt) ? $echt : $datei);
-    return KURS_APP_PFAD . 'kurs.css' . ($zeit ? '?v=' . $zeit : '');
+    return KURS_APP_PFAD . 'classling.css' . ($zeit ? '?v=' . $zeit : '');
 }

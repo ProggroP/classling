@@ -27,9 +27,9 @@ try {
   // Sprache nur setzen, wenn sie sich bei uns geändert hat oder layerling noch keine hat (nach dem Abmelden):
   // wer in layerling selbst eine andere Sprache wählt, behält sie.
   var sprache = <?= json_encode($fuerLayerling) ?>;
-  if (sprache && (!localStorage.getItem("layerling.language") || localStorage.getItem("kurs.layerlingLanguage") !== sprache)) {
+  if (sprache && (!localStorage.getItem("layerling.language") || localStorage.getItem("classling.layerlingLanguage") !== sprache)) {
     localStorage.setItem("layerling.language", sprache);
-    localStorage.setItem("kurs.layerlingLanguage", sprache);
+    localStorage.setItem("classling.layerlingLanguage", sprache);
   }
 } catch (e) {}
 location.replace("/");

@@ -2,8 +2,10 @@
 """Lädt classling per FTPS auf das Hetzner-Webhosting.
 
 Spiegelt public/, lib/, vendor/ und lang/ nach <ziel>/ (Standard: /public_html/kurs).
-daten/ wird nie hochgeladen: dort entstehen auf dem Server Datenbank, Sitzungen
-und Entwürfe. Übertragen wird nur, was neu ist oder eine andere Größe hat.
+data/ wird nie hochgeladen: dort entstehen auf dem Server Datenbank, Sitzungen
+und Entwürfe. Übertragen wird, was neu ist, eine andere Größe hat oder hier
+später geändert wurde als auf dem Server (nur die Größe reicht nicht: aus
+sitzung.php wurde session.php, gleich lang, und store.php blieb alt).
 
 Aufruf aus WSL im Projektordner, in einem eigenen Terminal (fragt nach dem Passwort):
     python3 hochladen.py                 Upload
@@ -18,19 +20,21 @@ Zugangsdaten: Host und Benutzer stehen in upload.ini (nicht im Repo):
     ziel = /public_html/kurs
 Das Passwort wird bei jedem Aufruf abgefragt, oder aus der Umgebung KURS_FTP_PASSWORT gelesen.
 """
+import calendar
 import configparser
 import ftplib
 import getpass
 import os
 import posixpath
 import sys
+import time
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 ORDNER = ["public", "lib", "vendor", "lang"]
 
 
 def lokale_dateien(mit_check: bool) -> dict:
-    """Pfad relativ zum Projekt (mit /) -> Größe."""
+    """Pfad relativ zum Projekt (mit /) -> (Größe, Änderungszeit)."""
     dateien = {}
     for ordner in ORDNER:
         basis = os.path.join(HIER, ordner)
@@ -42,7 +46,7 @@ def lokale_dateien(mit_check: bool) -> dict:
                 rel = os.path.relpath(voll, HIER).replace(os.sep, "/")
                 if rel == "public/class/check.php" and not mit_check:
                     continue
-                dateien[rel] = os.path.getsize(voll)
+                dateien[rel] = (os.path.getsize(voll), os.path.getmtime(voll))
     return dateien
 
 
@@ -52,7 +56,7 @@ def entfernte_dateien(ftp: ftplib.FTP_TLS, ziel: str) -> dict:
 
     def lauf(pfad: str, rel: str) -> None:
         try:
-            eintraege = list(ftp.mlsd(pfad, facts=["type", "size"]))
+            eintraege = list(ftp.mlsd(pfad, facts=["type", "size", "modify"]))
         except ftplib.error_perm:
             return
         for name, fakten in eintraege:
@@ -62,11 +66,25 @@ def entfernte_dateien(ftp: ftplib.FTP_TLS, ziel: str) -> dict:
             if fakten.get("type") == "dir":
                 lauf(posixpath.join(pfad, name), unter_rel)
             elif fakten.get("type") == "file":
-                dateien[unter_rel] = int(fakten.get("size", -1))
+                dateien[unter_rel] = (int(fakten.get("size", -1)), mlsd_zeit(fakten.get("modify", "")))
 
     for ordner in ORDNER:
         lauf(posixpath.join(ziel, ordner), ordner)
     return dateien
+
+
+def mlsd_zeit(wert: str) -> float:
+    """MLSD-Zeitstempel (UTC, JJJJMMTTHHMMSS[.sss]) als Unix-Zeit; 0, wenn keiner da ist."""
+    try:
+        return float(calendar.timegm(time.strptime(wert[:14], "%Y%m%d%H%M%S")))
+    except ValueError:
+        return 0.0
+
+
+def muss_hoch(lokal: tuple, fern) -> bool:
+    if fern is None or fern[0] != lokal[0]:
+        return True
+    return lokal[1] > fern[1] + 2
 
 
 def ordner_anlegen(ftp: ftplib.FTP_TLS, pfad: str, bekannt: set) -> None:
@@ -103,7 +121,7 @@ def main() -> None:
     print(f"Verbunden mit {host}, Ziel {ziel}. Vergleiche …")
     fern = entfernte_dateien(ftp, ziel)
 
-    neu = [p for p, groesse in sorted(lokal.items()) if fern.get(p) != groesse]
+    neu = [p for p, werte in sorted(lokal.items()) if muss_hoch(werte, fern.get(p))]
     weg = [p for p in sorted(fern) if p not in lokal] if loeschen else []
     print(f"{len(lokal)} Dateien hier, {len(fern)} auf dem Server: {len(neu)} zu übertragen"
           + (f", {len(weg)} zu löschen" if loeschen else ""))
