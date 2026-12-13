@@ -1,5 +1,5 @@
 <?php
-// Kursleitung: Klassen anlegen, Codes verwalten, Teilnehmende eintragen und umbenennen.
+// Teachers: create classes, manage codes, add and rename participants.
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
@@ -8,7 +8,7 @@ $wer = lehrer_pflicht();
 $fehler = null;
 $fehlerKlasse = null;
 
-/** Klasse der angemeldeten Lehrkraft oder Abbruch. */
+/** A class of the logged-in teacher, or stop. */
 function eigene_klasse(int $lehrerId, int $klasseId): array
 {
     $stmt = db()->prepare('SELECT * FROM klasse WHERE id = ? AND lehrer_id = ?');
@@ -21,7 +21,7 @@ function eigene_klasse(int $lehrerId, int $klasseId): array
     return $k;
 }
 
-/** Bestätigungsfrage für onsubmit, sicher als JavaScript-Text im HTML-Attribut. */
+/** Confirmation question for onsubmit, safe as a JavaScript string inside an HTML attribute. */
 function rueckfrage(string $text): string
 {
     return 'return confirm(' . h((string) json_encode($text, JSON_UNESCAPED_UNICODE)) . ')';
@@ -288,11 +288,11 @@ kopf(t('teacher.title'), $wer);
 </details>
 <?php endforeach; ?>
 <script>
-// Nach einer Aktion (Adresse endet auf #class-N) diese Klasse aufgeklappt zeigen.
+// After an action (address ends in #class-N), show that class opened.
 (function () {
   var d = location.hash && document.getElementById(location.hash.slice(1));
   if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView({ block: 'start' }); }
-  // Beim Auf- und Zuklappen die Adresse mitführen, damit Neuladen den Zustand behält.
+  // Keep the address in step when opening and closing, so that a reload keeps the state.
   document.querySelectorAll('details.klasse').forEach(function (k) {
     k.addEventListener('toggle', function () {
       if (k.open) { history.replaceState(null, '', '#' + k.id); }

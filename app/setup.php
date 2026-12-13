@@ -1,5 +1,5 @@
 <?php
-// Erste Lehrkraft anlegen. Geht nur, solange es noch keine gibt.
+// Creates the first teacher. Works only as long as there is none.
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
@@ -8,8 +8,8 @@ if ((int) db()->query('SELECT COUNT(*) FROM lehrer')->fetchColumn() > 0) {
     umleiten('');
 }
 
-// Schutz bis zur Einrichtung: Auf dem Server steht in lib/config.local.php ein Einmal-Schlüssel, ohne
-// den niemand das erste Konto anlegen kann. Ohne Schlüssel in der Konfiguration nur vom eigenen Rechner aus.
+// Protection until setup: on the server, lib/config.local.php holds a one-time key without which nobody
+// can create the first account. Without a key in the configuration, only from the local machine.
 $schluessel = (string) ($_POST['schluessel'] ?? $_GET['schluessel'] ?? '');
 $erlaubt = defined('KURS_EINRICHT_SCHLUESSEL') && KURS_EINRICHT_SCHLUESSEL !== ''
     ? hash_equals(KURS_EINRICHT_SCHLUESSEL, $schluessel)

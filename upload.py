@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Lädt classling per FTPS auf das Hetzner-Webhosting.
+"""Uploads classling to a web host over FTPS.
 
-Spiegelt public/, lib/, vendor/ und lang/ nach <ziel>/ (Standard: /public_html/kurs).
-data/ wird nie hochgeladen: dort entstehen auf dem Server Datenbank, Sitzungen
-und Entwürfe. Übertragen wird, was neu ist, eine andere Größe hat oder hier
-später geändert wurde als auf dem Server (nur die Größe reicht nicht: aus
-sitzung.php wurde session.php, gleich lang, und store.php blieb alt).
+Mirrors public/, lib/, vendor/ and lang/ to <ziel>/ (default: /public_html/kurs).
+data/ is never uploaded: database, sessions and designs come into being there
+on the server. A file is sent when it is new, has another size, or was changed
+here later than on the server (size alone is not enough: sitzung.php once became
+session.php with the same length, and store.php stayed old).
 
-Aufruf aus WSL im Projektordner, in einem eigenen Terminal (fragt nach dem Passwort):
-    python3 upload.py                 Upload
-    python3 upload.py --dry-run       nur zeigen, was übertragen würde (alt: --probe)
-    python3 upload.py --with-check    check.php mit hochladen, Selbsttest (alt: --mit-check)
-    python3 upload.py --delete        auf dem Server Dateien entfernen, die es hier nicht mehr gibt (alt: --loeschen)
+Run from WSL or Linux in the project folder, in a terminal of its own (asks for the password):
+    python3 upload.py                 upload
+    python3 upload.py --dry-run       only show what would be sent (old name: --probe)
+    python3 upload.py --with-check    also upload check.php, the self-test (old name: --mit-check)
+    python3 upload.py --delete        remove files on the server that no longer exist here (old name: --loeschen)
 
-Zugangsdaten: Host und Benutzer stehen in upload.ini (nicht im Repo):
+Access: host, user and target folder are in upload.ini (not in the repo):
     [ftp]
     host = wwwXXX.your-server.de
     benutzer = ...
     ziel = /public_html/kurs
-Das Passwort wird bei jedem Aufruf abgefragt, oder aus der Umgebung KURS_FTP_PASSWORT gelesen.
+The password is asked for on every run, or read from the environment variable KURS_FTP_PASSWORT.
 """
 import calendar
 import configparser
@@ -34,7 +34,7 @@ ORDNER = ["public", "lib", "vendor", "lang"]
 
 
 def lokale_dateien(mit_check: bool) -> dict:
-    """Pfad relativ zum Projekt (mit /) -> (Größe, Änderungszeit)."""
+    """Path relative to the project (with /) -> (size, modification time)."""
     dateien = {}
     for ordner in ORDNER:
         basis = os.path.join(HIER, ordner)
@@ -51,7 +51,7 @@ def lokale_dateien(mit_check: bool) -> dict:
 
 
 def entfernte_dateien(ftp: ftplib.FTP_TLS, ziel: str) -> dict:
-    """Wie lokale_dateien, für den Server (per MLSD)."""
+    """Like lokale_dateien, for the server (via MLSD)."""
     dateien = {}
 
     def lauf(pfad: str, rel: str) -> None:
@@ -74,7 +74,7 @@ def entfernte_dateien(ftp: ftplib.FTP_TLS, ziel: str) -> dict:
 
 
 def mlsd_zeit(wert: str) -> float:
-    """MLSD-Zeitstempel (UTC, JJJJMMTTHHMMSS[.sss]) als Unix-Zeit; 0, wenn keiner da ist."""
+    """MLSD time stamp (UTC, YYYYMMDDHHMMSS[.sss]) as Unix time; 0 when there is none."""
     try:
         return float(calendar.timegm(time.strptime(wert[:14], "%Y%m%d%H%M%S")))
     except ValueError:
@@ -96,7 +96,7 @@ def ordner_anlegen(ftp: ftplib.FTP_TLS, pfad: str, bekannt: set) -> None:
         try:
             ftp.mkd(stueck)
         except ftplib.error_perm:
-            pass  # gibt es schon
+            pass  # exists already
         bekannt.add(stueck)
 
 

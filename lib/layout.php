@@ -1,5 +1,5 @@
 <?php
-// Gemeinsamer Seitenrahmen im Stil der layerling-Startseite.
+// Shared page frame in the style of the layerling start page.
 declare(strict_types=1);
 
 require_once __DIR__ . '/session.php';
@@ -8,7 +8,7 @@ const KURS_NAME = 'classling';
 
 function kopf(string $titel, ?array $wer = null, string $klasse = ''): void
 {
-    // Sitzung vor der ersten Ausgabe starten, sonst kann PHP das Cookie nicht mehr senden (CSRF-Feld im Formular).
+    // Start the session before the first output, or PHP can no longer send the cookie (CSRF field in forms).
     sitzung_starten();
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
@@ -61,7 +61,7 @@ function fuss(): void
 <?php
 }
 
-/** Auswahlfeld für die Sprache; schickt ?lang=xx an die aktuelle Seite, ihre übrigen Parameter bleiben. */
+/** Language picker; sends ?lang=xx to the current page, its other parameters stay. */
 function sprachwahl(): string
 {
     $liste = sprachen();
@@ -81,7 +81,7 @@ function sprachwahl(): string
     return $html . '</select> <noscript><button class="knopf">OK</button></noscript></form>';
 }
 
-/** Adresse der classling.css mit Version, damit Browser und Cloudflare nach einem Upload die neue Datei holen. */
+/** Address of classling.css with a version, so that browsers and Cloudflare fetch the new file after an upload. */
 function css_adresse(): string
 {
     $datei = __DIR__ . '/../public' . KURS_APP_PFAD . 'classling.css';

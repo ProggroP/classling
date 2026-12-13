@@ -1,5 +1,5 @@
 <?php
-// Eine Klasse im Überblick: Startentwürfe verteilen, Entwürfe aller Teilnehmenden ansehen.
+// One class at a glance: hand out starter designs, look at every participant's designs.
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
@@ -20,7 +20,7 @@ $fehler = null;
 
 $eigene = entwuerfe_in(benutzer_ordner($wer['kennung']));
 
-/** Kennungen aller Teilnehmenden der Klasse. */
+/** Folder names (kennung) of all participants of the class. */
 function kennungen(int $klasseId): array
 {
     $stmt = db()->prepare('SELECT kennung FROM teilnehmer WHERE klasse_id = ?');
@@ -28,7 +28,7 @@ function kennungen(int $klasseId): array
     return $stmt->fetchAll(PDO::FETCH_COLUMN);
 }
 
-/** Dateiname wie in store.php (sharedProjectStem): keine Pfad- und Steuerzeichen. */
+/** File name as in store.php (sharedProjectStem): no path or control characters. */
 function sicherer_dateiname(string $name): string
 {
     $stamm = preg_replace('/\.(lyl|skf)$/i', '', basename(str_replace('\\', '/', $name))) ?? '';
@@ -38,7 +38,7 @@ function sicherer_dateiname(string $name): string
     return ($stamm === '' ? 'starter' : substr($stamm, 0, 115)) . '.lyl';
 }
 
-/** Legt eine Datei als Startentwurf ab und gibt sie allen Teilnehmenden. Meldungstext. */
+/** Stores a file as a starter design and gives it to every participant. Returns the message text. */
 function verteilen(int $klasseId, string $quelle, string $name): string
 {
     $ordner = vorlagen_ordner($klasseId);
@@ -137,7 +137,7 @@ $stmt->execute([$klasseId]);
 $teilnehmer = $stmt->fetchAll();
 $vorlagen = vorlagen($klasseId);
 
-/** Eine Kachel wie auf der layerling-Startseite. */
+/** A tile as on the layerling start page. */
 function kachel(array $e, ?string $bild, ?string $link, string $unten): string
 {
     $titel = h($e['name']);

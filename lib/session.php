@@ -1,5 +1,5 @@
 <?php
-// Sitzung, Anmeldestatus und CSRF-Schutz, gemeinsam für App-Seiten und den store.php-Wrapper.
+// Session, login state and CSRF protection, shared by the app pages and the store.php wrapper.
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
@@ -11,8 +11,8 @@ function sitzung_starten(): void
         return;
     }
     $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-    // Eigener Ordner und eigene Lebensdauer: Der PHP-Standard räumt nach 24 Minuten ab, und layerling
-    // speichert erst, wenn sich etwas ändert. Wer länger nachdenkt, verlöre sonst beim Speichern die Sitzung.
+    // Own folder and own lifetime: PHP's default cleans up after 24 minutes, and layerling only saves when
+    // something changes. Anyone thinking for longer would otherwise lose the session when saving.
     $ordner = KURS_DATEN . DIRECTORY_SEPARATOR . 'sessions';
     if (!is_dir($ordner)) {
         mkdir($ordner, 0770, true);
@@ -31,9 +31,9 @@ function sitzung_starten(): void
 }
 
 /**
- * Angemeldete Person oder null, jedes Mal gegen die Datenbank geprüft: Wer gelöscht wurde oder
- * dessen Klasse ruht, ist sofort draußen.
- * Ergebnis: ['rolle' => 'lehrer'|'teilnehmer', 'id' => …, 'kennung' => …, 'anzeige' => …, 'klasse_id' => …|null]
+ * The logged-in person or null, checked against the database every time: anyone who was removed or
+ * whose class is paused is out at once.
+ * Result: ['rolle' => 'lehrer'|'teilnehmer', 'id' => …, 'kennung' => …, 'anzeige' => …, 'klasse_id' => …|null]
  */
 function angemeldet(): ?array
 {
@@ -42,7 +42,7 @@ function angemeldet(): ?array
     if (!is_array($wer) || !isset($wer['rolle'], $wer['id'])) {
         return null;
     }
-    // Wer vergessen hat, sich abzumelden, ist nach einiger Zeit ohne Aktivität draußen.
+    // Anyone who forgot to log out is out after a while without activity.
     $zuletzt = (int) ($_SESSION['aktiv'] ?? 0);
     if ($zuletzt > 0 && time() - $zuletzt > KURS_LEERLAUF_SEKUNDEN) {
         $_SESSION = [];
@@ -80,7 +80,7 @@ function abmelden(): void
     sitzung_starten();
     $_SESSION = [];
     session_destroy();
-    // Cookie mit löschen: die .htaccess leitet ohne dieses Cookie von "/" zur Anmeldung.
+    // Delete the cookie too: without it, the .htaccess sends "/" to the login page.
     $p = session_get_cookie_params();
     setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => $p['path'], 'secure' => $p['secure'],
         'httponly' => true, 'samesite' => 'Lax']);
@@ -100,7 +100,7 @@ function csrf_feld(): string
     return '<input type="hidden" name="csrf" value="' . h(csrf_token()) . '">';
 }
 
-/** Bricht ab, wenn ein POST kein gültiges Token trägt. */
+/** Stops when a POST carries no valid token. */
 function csrf_pruefen(): void
 {
     sitzung_starten();
@@ -111,7 +111,7 @@ function csrf_pruefen(): void
     }
 }
 
-/** Seite nur für Lehrkräfte. */
+/** Page for teachers only. */
 function lehrer_pflicht(): array
 {
     $wer = angemeldet();
@@ -132,7 +132,7 @@ function h(?string $text): string
     return htmlspecialchars((string) $text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-/** Kurze Meldung für die nächste Seite. */
+/** Short message for the next page. */
 function meldung(?string $text = null): ?string
 {
     sitzung_starten();

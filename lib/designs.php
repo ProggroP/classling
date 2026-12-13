@@ -1,6 +1,6 @@
 <?php
-// Entwürfe im Server-Ordner lesen und kopieren, direkt im Dateisystem. Die Namensregeln für Vorschaubilder
-// folgen layerlings store.php (revision_for, thumbnail_path), damit layerling die Bilder wiederfindet.
+// Reads and copies designs in the server folder, directly in the file system. The naming rules for previews
+// follow layerling's store.php (revision_for, thumbnail_path), so that layerling finds the images again.
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
@@ -8,19 +8,19 @@ require_once __DIR__ . '/db.php';
 
 const KURS_VORSCHAU_ORDNER = '.thumbnails';
 
-/** Ordner einer Kennung im Server-Ordner. */
+/** Folder of a user (kennung) in the server folder. */
 function benutzer_ordner(string $kennung): string
 {
     return KURS_ENTWUERFE . DIRECTORY_SEPARATOR . '.users' . DIRECTORY_SEPARATOR . $kennung;
 }
 
-/** Ordner, in dem die Startentwürfe einer Klasse aufbewahrt werden. */
+/** Folder that keeps the starter designs of a class. */
 function vorlagen_ordner(int $klasseId): string
 {
     return KURS_DATEN . DIRECTORY_SEPARATOR . 'starters' . DIRECTORY_SEPARATOR . $klasseId;
 }
 
-/** Wie store.php: Größe und Änderungszeit in Mikrosekunden, hexadezimal. */
+/** As in store.php: size and modification time in microseconds, hexadecimal. */
 function revision(string $datei): string
 {
     clearstatcache(true, $datei);
@@ -28,7 +28,7 @@ function revision(string $datei): string
     return dechex($stat['size']) . '-' . dechex((int) round($stat['mtime'] * 1000000));
 }
 
-/** Vorschaubild zu einer Datei: genau passend, sonst eines mit gleicher Größe (wie store.php find_thumbnail). */
+/** Preview of a file: the exact one, otherwise one with the same size (like store.php find_thumbnail). */
 function vorschau_datei(string $ordner, string $name): ?string
 {
     $voll = $ordner . DIRECTORY_SEPARATOR . $name;
@@ -49,8 +49,9 @@ function glob_escape(string $text): string
 }
 
 /**
- * Alle Entwürfe unter einem Ordner, auch in Unterordnern (bis Tiefe 4), neueste zuerst.
- * Jeder Eintrag: name, datei, unterordner ('' oder 'a/b'), geaendert (Unix-Zeit), groesse, revision, vorschau (bool).
+ * All designs below a folder, subfolders included (down to depth 4), newest first.
+ * Each entry: name, datei (file), unterordner (subfolder, '' or 'a/b'), geaendert (Unix time), groesse (size),
+ * revision, vorschau (has a preview, bool).
  */
 function entwuerfe_in(string $ordner, string $unterordner = '', int $tiefe = 0): array
 {
@@ -85,7 +86,7 @@ function entwuerfe_in(string $ordner, string $unterordner = '', int $tiefe = 0):
     return $ergebnis;
 }
 
-/** Adresse, unter der store.php einer Lehrkraft Bild oder Datei eines Schülerentwurfs liefert. */
+/** Address at which store.php gives a teacher the preview or file of a participant's design. */
 function store_adresse(string $kennung, array $entwurf, bool $bild): string
 {
     $pfad = '.users/' . $kennung . ($entwurf['unterordner'] !== '' ? '/' . $entwurf['unterordner'] : '');
@@ -97,7 +98,7 @@ function store_adresse(string $kennung, array $entwurf, bool $bild): string
     return '/store.php?' . http_build_query($query);
 }
 
-/** Prüft grob, ob eine Datei ein layerling-Entwurf ist (ZIP mit project.json, wie store.php looks_like_lyl). */
+/** Roughly checks whether a file is a layerling design (ZIP with project.json, like store.php looks_like_lyl). */
 function sieht_aus_wie_lyl(string $datei): bool
 {
     $kopf = (string) file_get_contents($datei, false, null, 0, 4);
@@ -117,8 +118,8 @@ function sieht_aus_wie_lyl(string $datei): bool
 }
 
 /**
- * Kopiert einen Entwurf samt Vorschaubild in einen Ordner. Eine vorhandene Datei gleichen Namens bleibt
- * unangetastet (die Arbeit der Teilnehmenden geht vor). Gibt true zurück, wenn kopiert wurde.
+ * Copies a design with its preview into a folder. An existing file of the same name stays untouched
+ * (the participant's work comes first). Returns true when it copied.
  */
 function entwurf_kopieren(string $quelle, string $zielOrdner): bool
 {
@@ -144,13 +145,13 @@ function entwurf_kopieren(string $quelle, string $zielOrdner): bool
     return true;
 }
 
-/** Startentwürfe einer Klasse (Dateien im Vorlagenordner). */
+/** Starter designs of a class (files in its starters folder). */
 function vorlagen(int $klasseId): array
 {
     return entwuerfe_in(vorlagen_ordner($klasseId));
 }
 
-/** Gibt einem Teilnehmer alle Startentwürfe seiner Klasse, die er noch nicht hat. Anzahl der kopierten. */
+/** Gives a participant every starter design of their class they do not have yet. Returns how many were copied. */
 function vorlagen_geben(int $klasseId, string $kennung): int
 {
     $n = 0;

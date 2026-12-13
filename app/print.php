@@ -1,6 +1,6 @@
 <?php
-// Anmeldestreifen einer Klasse zum Ausdrucken: mehrere Teilnehmende untereinander auf einem Blatt,
-// getrennt durch Schnittlinien. Die Kursleitung schneidet sie aus und verteilt sie.
+// Login slips of a class for printing: several participants one below the other on a sheet,
+// separated by cutting lines. The teacher cuts them apart and hands them out.
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
@@ -19,7 +19,7 @@ $stmt = db()->prepare('SELECT spitzname FROM teilnehmer WHERE klasse_id = ? ORDE
 $stmt->execute([$klasse['id']]);
 $namen = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
-// Adresse, die auf dem Streifen steht: ohne https://, damit sie kurz bleibt und sich leicht abtippen lässt.
+// Address printed on the slip: without https://, so it stays short and is easy to type.
 $host = KURS_ADRESSE !== '' ? KURS_ADRESSE : (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
 $adresse = $host . rtrim(KURS_APP_PFAD, '/');
 

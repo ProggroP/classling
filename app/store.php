@@ -1,14 +1,14 @@
 <?php
-// Wrapper vor layerlings store.php. Liegt im Webroot (dort, wo layerling liegt) als store.php, das
-// Original außerhalb als vendor/layerling-store.php, damit niemand es direkt aufrufen kann.
-// Er ersetzt den Reverse-Proxy: Anmeldung prüfen, Benutzer setzen, Original laden.
+// Wrapper in front of layerling's store.php. It sits in the web root (where layerling is) as store.php, the
+// original outside as vendor/layerling-store.php, so that nobody can call it directly.
+// It takes the place of a reverse proxy: check the login, set the user, load the original.
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/lib/session.php';
 
 $wer = angemeldet();
 if ($wer === null) {
-    // Ohne Benutzer gäbe store.php den ganzen Ordner frei, also nie durchlassen.
+    // Without a user, store.php would open up the whole folder, so never let such a request through.
     http_response_code(401);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
@@ -16,8 +16,8 @@ if ($wer === null) {
     exit;
 }
 
-// Einstellungen für layerling. getenv() hat in store.php Vorrang vor $_SERVER, also beides setzen,
-// damit eine Vorgabe des Webservers sie nicht still überschreibt.
+// Settings for layerling. In store.php getenv() wins over $_SERVER, so set both,
+// so that a web server default does not silently override them.
 $teachers = $wer['rolle'] === 'lehrer' ? $wer['kennung'] : '';
 $werte = [
     'LAYERLING_USER_HEADER'         => KURS_BENUTZER_HEADER,
@@ -30,7 +30,7 @@ foreach ($werte as $name => $wert) {
     $_ENV[$name] = $wert;
 }
 
-// Einen vom Browser mitgeschickten Header gleichen Namens verwerfen und aus der Sitzung setzen.
+// Drop a header of the same name sent by the browser and set it from the session.
 $schluessel = 'HTTP_' . strtoupper(str_replace('-', '_', KURS_BENUTZER_HEADER));
 foreach (array_keys($_SERVER) as $key) {
     if (strcasecmp((string) $key, KURS_BENUTZER_HEADER) === 0 || strcasecmp((string) $key, $schluessel) === 0

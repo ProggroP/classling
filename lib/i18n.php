@@ -1,6 +1,6 @@
 <?php
-// Übersetzungen. Die Texte stehen in lang/<code>.json (Anleitung in lang/README.md), Englisch ist die Vorlage.
-// Reihenfolge der Sprachwahl: ausdrücklich gewählt (Cookie) > Sprache der Klasse (Teilnehmende) > Standard.
+// Translations. The texts are in lang/<code>.json (how-to in lang/README.md); English is the reference.
+// Order of the language choice: picked explicitly (cookie) > language of the class (participants) > default.
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
@@ -9,11 +9,11 @@ defined('KURS_STANDARD_SPRACHE') || define('KURS_STANDARD_SPRACHE', 'en');
 const KURS_SPRACH_ORDNER = __DIR__ . '/../lang';
 const KURS_SPRACH_COOKIE = 'classling_lang';
 
-/** Sprachen, die layerling selbst kennt (apps/web/src/lib/languages.ts). Nur diese reichen wir an layerling weiter. */
+/** Languages layerling itself knows (apps/web/src/lib/languages.ts). Only these are passed on to layerling. */
 const LAYERLING_SPRACHEN = ['en', 'ms', 'cs', 'da', 'de', 'es', 'fr', 'it', 'hu', 'nl', 'nb', 'pl', 'pt-pt', 'pt-br',
     'ro', 'sl', 'fi', 'sv', 'tr', 'ru', 'he', 'ar', 'th', 'ko', 'ja', 'zh-cn', 'zh-tw'];
 
-/** Verfügbare Sprachen: Code => Name in der eigenen Sprache, Englisch zuerst, dann nach Namen. */
+/** Available languages: code => name in that language, English first, then by name. */
 function sprachen(): array
 {
     static $liste = null;
@@ -44,7 +44,7 @@ function sprachdatei(string $code): array
     return $cache[$code];
 }
 
-/** Sprache der Klasse, gesetzt von angemeldet() für Teilnehmende. */
+/** Language of the class, set by angemeldet() for participants. */
 function sprache_vorgabe(?string $code = null): ?string
 {
     static $vorgabe = null;
@@ -54,7 +54,7 @@ function sprache_vorgabe(?string $code = null): ?string
     return $vorgabe;
 }
 
-/** Ausdrücklich gewählte Sprache aus dem Cookie, sonst null. */
+/** Language picked explicitly, from the cookie; otherwise null. */
 function sprache_gewaehlt(): ?string
 {
     $c = (string) ($_COOKIE[KURS_SPRACH_COOKIE] ?? '');
@@ -70,8 +70,8 @@ function sprache(): string
 }
 
 /**
- * Wechsel per ?lang=xx (Auswahl unten auf jeder Seite): merken und ohne den Parameter neu laden.
- * Läuft beim Einbinden, vor jeder Ausgabe.
+ * Switching with ?lang=xx (the picker at the bottom of every page): remember it and reload without the parameter.
+ * Runs when the file is included, before any output.
  */
 function sprache_wechseln(): void
 {
@@ -92,7 +92,7 @@ function sprache_wechseln(): void
 }
 sprache_wechseln();
 
-/** Text zum Schlüssel, {platzhalter} ersetzt. Fehlt er in der Sprache, gilt Englisch, sonst der Schlüssel. */
+/** Text for a key, {placeholders} replaced. Missing in the language: English; missing there too: the key. */
 function t(string $schluessel, array $werte = []): string
 {
     $text = sprachdatei(sprache())[$schluessel] ?? sprachdatei('en')[$schluessel] ?? $schluessel;
@@ -109,14 +109,14 @@ function t(string $schluessel, array $werte = []): string
     return $text;
 }
 
-/** Wie t(), aber fertig für HTML: maskiert, **fett** wird <strong>. */
+/** Like t(), but ready for HTML: escaped, **bold** becomes <strong>. */
 function th(string $schluessel, array $werte = []): string
 {
     $html = htmlspecialchars(t($schluessel, $werte), ENT_QUOTES, 'UTF-8');
     return preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', $html) ?? $html;
 }
 
-/** Zeitpunkt kurz: „heute 10:19“ oder Datum nach dem Format der Sprache. */
+/** A point in time, short: "today 10:19" or a date in the language's format. */
 function wann(int $zeit): string
 {
     return date('Y-m-d', $zeit) === date('Y-m-d')

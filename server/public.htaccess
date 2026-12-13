@@ -1,21 +1,21 @@
-# classling (kurs.kark.org): wird von build.sh als public/.htaccess abgelegt.
+# classling: build.sh puts this file at public/.htaccess.
 
 Options -Indexes
 
-# Ohne Sitzungs-Cookie zur Anmeldung statt in ein layerling, das nicht speichern darf.
-# (Hat der Service Worker die Startseite schon im Cache, kommt die Anfrage hier nicht an;
-#  dann meldet layerling beim Server-Ordner „Bitte zuerst anmelden.“)
+# Without a session cookie, go to the login page instead of a layerling that may not save.
+# (If the service worker has the start page cached already, the request does not get here;
+#  then layerling says "Please log in first." at the server folder.)
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    # Alte Adresse /klasse/ (bis 13.12.2026), etwa von Zetteln: zur neuen.
+    # Old address /klasse/ (until 13 Dec 2026), e.g. from printed slips: to the new one.
     RewriteRule ^klasse/?$ /class/ [R=301,L]
     RewriteRule ^klasse/(index|lehrer|klasse|einrichten)\.php$ /class/ [R=301,L]
     RewriteCond %{HTTP_COOKIE} !(^|;\s*)classling=
     RewriteRule ^(index\.html)?$ /class/ [R=302,L]
 </IfModule>
 
-# Nur unsere beiden PHP-Einstiege laufen: store.php an der Wurzel und alles unter /class/.
-# Ein anderes .php im Webroot (etwa aus einem künftigen layerling-Export) bleibt gesperrt.
+# Only our two PHP entry points run: store.php at the root and everything under /class/.
+# Any other .php in the web root (e.g. from a future layerling export) stays locked.
 <FilesMatch "\.php$">
     Require all denied
 </FilesMatch>
@@ -28,7 +28,7 @@ Options -Indexes
     Header always set Referrer-Policy "same-origin"
 </IfModule>
 
-# PHP-Einstellungen nicht ausliefern (gilt auch für /class/.user.ini).
+# Do not serve PHP settings (applies to /class/.user.ini too).
 <Files ".user.ini">
     Require all denied
 </Files>

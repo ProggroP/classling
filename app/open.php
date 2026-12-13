@@ -1,6 +1,6 @@
 <?php
-// Brücke zu layerling: setzt im Browser "neue Entwürfe auf dem Server" und die Sprache, öffnet die Startseite.
-// Der statische Export fragt den Server nicht nach Vorgaben, deshalb dieser Weg über localStorage.
+// Bridge to layerling: sets "new designs on the server" and the language in the browser, opens the start page.
+// The static export does not ask the server for defaults, hence this way through localStorage.
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
@@ -9,7 +9,7 @@ if (angemeldet() === null) {
     umleiten('');
 }
 
-// Sprache an layerling weitergeben, sofern layerling sie kennt.
+// Pass the language on to layerling, if layerling knows it.
 $fuerLayerling = in_array(sprache(), LAYERLING_SPRACHEN, true) ? sprache() : null;
 
 header('Content-Type: text/html; charset=utf-8');
@@ -22,13 +22,13 @@ header('Cache-Control: no-store');
 <script>
 try {
   localStorage.setItem("layerling.newDesignsOnServer", "1");
-  // Kein „Als App installieren“: die App startet ohne Anmeldung und bliebe auf Kursrechnern zurück.
+  // No "Install as app": the app would start without login and stay behind on classroom computers.
   localStorage.setItem("layerling.installHintDismissed", "1");
   // No "keep data persistently?" prompt in Firefox: the design that counts is on the server, the browser copy is
   // only a working copy, and on shared classroom computers nobody should be asked this.
   localStorage.setItem("layerling.persistentStorageAsked", "1");
-  // Sprache nur setzen, wenn sie sich bei uns geändert hat oder layerling noch keine hat (nach dem Abmelden):
-  // wer in layerling selbst eine andere Sprache wählt, behält sie.
+  // Set the language only when it changed here or layerling has none yet (after logging out):
+  // whoever picks another language in layerling itself keeps it.
   var sprache = <?= json_encode($fuerLayerling) ?>;
   if (sprache && (!localStorage.getItem("layerling.language") || localStorage.getItem("classling.layerlingLanguage") !== sprache)) {
     localStorage.setItem("layerling.language", sprache);

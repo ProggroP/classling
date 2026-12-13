@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Prüft von außen, ob die Schutzregeln auf dem Server greifen (.htaccess, Wrapper, Sperren).
-# Aufruf: ./remote-check.sh [https://kurs.kark.org]
+# Checks from outside whether the protection rules on the server work (.htaccess, wrapper, locks).
+# Usage: ./remote-check.sh [https://kurs.kark.org]
 set -uo pipefail
 U="${1:-https://kurs.kark.org}"
 fehler=0
 
-pruefe() { # Beschreibung, erwarteter Status (Regex), Adresse, weitere curl-Argumente
+pruefe() { # description, expected status (regex), address, more curl arguments
     local was="$1" soll="$2" adresse="$3"; shift 3
     local ist
     ist=$(curl -s -o /dev/null -w '%{http_code}' "$@" "$adresse")

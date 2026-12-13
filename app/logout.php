@@ -1,6 +1,6 @@
 <?php
-// Abmelden: Sitzung beenden und layerlings Speicher im Browser leeren. Auf einem gemeinsam genutzten
-// Kurs-PC sähe sonst die nächste Person im Tab „Browser“, was die vorige dort abgelegt hat.
+// Log out: end the session and clear layerling's storage in the browser. Otherwise, on a shared classroom
+// computer, the next person would see in the "Browser" tab what the previous one left there.
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
@@ -13,8 +13,8 @@ abmelden();
 
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store');
-// Kein Clear-Site-Data: "storage" würde auch den Service Worker samt Offline-Cache (fast 1000 Dateien)
-// entfernen, und jede Anmeldung im Kursraum lüde alles neu.
+// No Clear-Site-Data: "storage" would also remove the service worker with its offline cache (almost 1000
+// files), and every login in the classroom would load everything again.
 ?><!DOCTYPE html>
 <html lang="<?= h(sprache()) ?>">
 <head><meta charset="utf-8"><title><?= th('logout.title') ?></title><link rel="stylesheet" href="<?= h(css_adresse()) ?>"></head>
@@ -22,7 +22,7 @@ header('Cache-Control: no-store');
 <main class="seite schmal"><p><?= th('logout.progress') ?></p></main>
 <script>
 (async () => {
-  // Einstellungen und Entwürfe von layerling im Browser; der Offline-Cache (Cache API) bleibt.
+  // layerling's settings and designs in the browser; the offline cache (Cache API) stays.
   try {
     for (const key of Object.keys(localStorage)) if (key.startsWith("layerling")) localStorage.removeItem(key);
     sessionStorage.clear();

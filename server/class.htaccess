@@ -1,5 +1,5 @@
-# classling: wird von build.sh als public/class/.htaccess abgelegt.
-# Die Wurzel sperrt alle .php außer store.php; hier unter /class/ laufen unsere Seiten.
+# classling: build.sh puts this file at public/class/.htaccess.
+# The root locks every .php except store.php; our pages run here under /class/.
 DirectoryIndex index.php
 <FilesMatch "\.php$">
     Require all granted

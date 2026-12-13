@@ -1,5 +1,5 @@
 <?php
-// SQLite-Datenbank: Lehrkräfte, Klassen, Teilnehmende, Anmeldeversuche.
+// SQLite database: teachers, classes, participants, login attempts.
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
@@ -61,7 +61,7 @@ function schema_anlegen(PDO $pdo): void
         );
         CREATE INDEX IF NOT EXISTS anmeldeversuch_ip ON anmeldeversuch (ip, zeit);
         SQL);
-    // Spätere Spalten: bestehende Datenbanken nachrüsten.
+    // Columns added later: upgrade existing databases.
     $spalten = array_column($pdo->query('PRAGMA table_info(klasse)')->fetchAll(), 'name');
     if (!in_array('sprache', $spalten, true)) {
         $pdo->exec("ALTER TABLE klasse ADD COLUMN sprache TEXT NOT NULL DEFAULT 'en'");
@@ -69,12 +69,12 @@ function schema_anlegen(PDO $pdo): void
 }
 
 /*
- * Fehlversuche begrenzen, je Schlüssel in 10 Minuten. Im Kursraum gehen alle über eine IP ins Netz,
- * eine reine IP-Sperre würde nach ein paar Vertippern den ganzen Raum aussperren. Deshalb:
- * - Kursleitung: je IP und Benutzername 10 (Passwort raten),
- * - Teilnehmende mit gültigem Klassencode: je IP und Klasse 40 (Spitzname vertippt, harmlos),
- * - Teilnehmende mit unbekanntem Code: je IP 20 (Codes raten).
- * Die Spalte heißt aus alten Zeiten "ip", sie hält den ganzen Schlüssel.
+ * Limit failed attempts, per key within 10 minutes. In a classroom everyone goes online through one IP,
+ * so a plain IP lock would shut out the whole room after a few typos. Therefore:
+ * - teachers: 10 per IP and user name (password guessing),
+ * - participants with a valid class code: 40 per IP and class (mistyped nickname, harmless),
+ * - participants with an unknown code: 20 per IP (code guessing).
+ * For historical reasons the column is called "ip"; it holds the whole key.
  */
 const KURS_SPERR_SEKUNDEN = 600;
 
@@ -84,8 +84,8 @@ function sperr_schluessel(string $art, string $wert = ''): string
 }
 
 /**
- * Adressbereiche von Cloudflare (https://www.cloudflare.com/ips/, Stand 12/2026). kark.org läuft über den
- * Cloudflare-Proxy: REMOTE_ADDR ist dann eine Cloudflare-Adresse, die echte steht in CF-Connecting-IP.
+ * Cloudflare's address ranges (https://www.cloudflare.com/ips/, as of 12/2026). Behind the Cloudflare proxy,
+ * REMOTE_ADDR is a Cloudflare address and the real one is in CF-Connecting-IP.
  */
 const CLOUDFLARE_NETZE = [
     '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18',
@@ -115,7 +115,7 @@ function im_netz(string $ip, string $netz): bool
     return (ord($a[$bytes]) & $maske) === (ord($b[$bytes]) & $maske);
 }
 
-/** Adresse des Browsers. CF-Connecting-IP zählt nur, wenn die Anfrage wirklich von Cloudflare kommt. */
+/** The browser's address. CF-Connecting-IP counts only when the request really comes from Cloudflare. */
 function client_ip(): string
 {
     $remote = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
@@ -143,7 +143,7 @@ function fehlversuch_merken(string $schluessel): void
     db()->prepare('INSERT INTO anmeldeversuch (ip, zeit) VALUES (?, ?)')->execute([$schluessel, time()]);
 }
 
-/** Klassencode: 6 Zeichen ohne verwechselbare (0/O, 1/I/L). */
+/** Class code: 6 characters, none that are easily confused (0/O, 1/I/L). */
 function neuer_klassencode(): string
 {
     $zeichen = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -158,15 +158,15 @@ function neuer_klassencode(): string
     return $code;
 }
 
-/** Klassencode aus einer Eingabe: Großbuchstaben, ohne Leer- und Bindestriche. */
+/** Class code from user input: upper case, without spaces and hyphens. */
 function code_normalisieren(string $eingabe): string
 {
     return strtoupper(preg_replace('/[\s-]+/', '', $eingabe) ?? '');
 }
 
 /**
- * Teil einer Kennung aus einem Namen: Umlaute umschreiben, dann nur a-z0-9 und Bindestrich.
- * layerling würde Umlaute sonst zu "__" machen (store.php: user_folder_name).
+ * Part of a folder name (kennung) from a name: transliterate accents and umlauts, then only a-z0-9 and hyphen.
+ * Otherwise layerling would turn umlauts into "__" (store.php: user_folder_name).
  */
 function kennung_teil(string $name): string
 {
@@ -181,13 +181,13 @@ function kennung_teil(string $name): string
     return trim($s, '-');
 }
 
-/** Anzahl der Zeichen eines UTF-8-Textes, ohne mbstring (fehlt in manchen PHP-Installationen). */
+/** Number of characters of a UTF-8 text, without mbstring (missing in some PHP installations). */
 function zeichen(string $text): int
 {
     return (int) preg_match_all('/./su', $text);
 }
 
-/** Spitzname prüfen: 2–24 Zeichen, Buchstaben, Ziffern, Leerzeichen, Punkt, Bindestrich. Gibt Fehlertext oder null. */
+/** Checks a nickname: 2–24 characters, letters, digits, space, dot, hyphen. Returns an error text or null. */
 function spitzname_problem(string $spitzname): ?string
 {
     $len = zeichen($spitzname);
@@ -220,7 +220,7 @@ function spitzname_aendern(int $teilnehmerId, int $klasseId, string $neu): ?stri
     return null;
 }
 
-/** Spitzname wie eingegeben, Leerraum zusammengefasst. */
+/** Nickname as typed, with runs of white space collapsed. */
 function spitzname_bereinigen(string $roh): string
 {
     return trim(preg_replace('/\s+/u', ' ', $roh) ?? '');
@@ -267,7 +267,7 @@ function teilnehmer_anlegen(int $klasseId, string $code, string $spitzname): arr
     $kennung = teilnehmer_kennung((string) $stmt->fetchColumn(), $spitzname);
     db()->prepare('INSERT INTO teilnehmer (klasse_id, spitzname, kennung) VALUES (?, ?, ?)')
         ->execute([$klasseId, $spitzname, $kennung]);
-    // Wer neu dazukommt, bekommt gleich die Startentwürfe der Klasse.
+    // Newcomers get the class's starter designs right away.
     require_once __DIR__ . '/designs.php';
     vorlagen_geben($klasseId, $kennung);
     return ['id' => (int) db()->lastInsertId(), 'spitzname' => $spitzname, 'kennung' => $kennung];

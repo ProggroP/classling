@@ -1,5 +1,5 @@
 <?php
-// Anmeldung: Teilnehmende mit Klassencode und Spitzname, Lehrkräfte mit Benutzername und Passwort.
+// Login: participants with class code and nickname, teachers with user name and password.
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
@@ -14,7 +14,7 @@ if ($wer !== null && $wer['rolle'] === 'lehrer') {
     umleiten('teacher.php');
 }
 if ($wer !== null) {
-    // Startseite der Teilnehmenden: von hier geht es zu layerling, hier ändert man den Spitznamen und meldet sich ab.
+    // Participants' start page: from here they go to layerling, change their nickname and log out.
     $fehler = null;
     $neuerName = '';
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aktion'] ?? '') === 'umbenennen') {
@@ -60,7 +60,7 @@ if ($wer !== null) {
 
 $alsLehrer = ($_GET['als'] ?? $_POST['als'] ?? '') === 'lehrer';
 $fehler = null;
-// Ein Zettel oder Link kann den Klassencode mitbringen (?code=…); er wird nur ins Feld eingetragen.
+// A slip or link may bring the class code along (?code=…); it is only filled into the field.
 $code = code_normalisieren((string) ($_GET['code'] ?? ''));
 $spitzname = '';
 $benutzername = '';

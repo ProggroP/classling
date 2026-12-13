@@ -1,4 +1,4 @@
-/* Look & Feel der layerling-Startseite (Werte aus layerling apps/web/src/app/globals.css und dashboard.css). */
+/* Look and feel of the layerling start page (values from layerling apps/web/src/app/globals.css and dashboard.css). */
 :root {
   --bg: #faf7f3;
   --text: #573f26;
@@ -36,7 +36,7 @@ html, body {
 
 a { color: var(--primary-dark); }
 
-/* Kopfleiste wie .dashboard-topbar */
+/* Top bar like .dashboard-topbar */
 .topbar {
   position: sticky;
   top: 0;
@@ -109,7 +109,7 @@ a { color: var(--primary-dark); }
 
 .topbar-actions form { margin: 0; }
 
-/* Inhalt */
+/* Content */
 .seite {
   max-width: 1100px;
   margin: 0 auto;
@@ -133,7 +133,7 @@ h2 {
   font-weight: 600;
 }
 
-/* Karten wie die Kacheln der Startseite */
+/* Cards like the tiles of the start page */
 .karte {
   padding: 20px;
   background: var(--panel);
@@ -144,7 +144,7 @@ h2 {
 
 .karte + .karte { margin-top: 16px; }
 
-/* Klassen als aufklappbare Zeilen */
+/* Classes as rows that fold open */
 details.klasse { padding: 0; }
 details.klasse + details.klasse { margin-top: 10px; }
 details.klasse > summary {
@@ -179,7 +179,7 @@ details.klasse[open] .pfeil { transform: rotate(45deg); }
   gap: 16px;
 }
 
-/* Reiter wie „Browser / Server“ */
+/* Tabs like "Browser / Server" */
 .reiter {
   display: flex;
   gap: 24px;
@@ -204,7 +204,7 @@ details.klasse[open] .pfeil { transform: rotate(45deg); }
   border-bottom-color: var(--active-tab);
 }
 
-/* Formulare */
+/* Forms */
 label {
   display: block;
   margin: 14px 0 6px;
@@ -242,7 +242,7 @@ input.code {
   text-transform: uppercase;
 }
 
-/* Knöpfe: hell mit Rahmen wie „Neuer Ordner“, kräftig wie „Kapitel öffnen“ */
+/* Buttons: light with a border like "New folder", strong like "Open chapter" */
 .knopf {
   display: inline-flex;
   align-items: center;
@@ -284,7 +284,7 @@ input.code {
 
 .zeile input[type=text] { flex: 1 1 200px; width: auto; }
 
-/* Hinweise wie die Karten oben auf der Startseite */
+/* Notices like the cards at the top of the start page */
 .hinweis {
   margin-bottom: 16px;
   padding: 12px 16px;
@@ -299,7 +299,7 @@ input.code {
 
 .gedaempft { color: var(--text-muted); font-size: 14px; }
 
-/* Klassenkarte */
+/* Class card */
 .klasse-kopf {
   display: flex;
   justify-content: space-between;
@@ -352,7 +352,7 @@ select.schmal { flex: 0 1 auto; width: auto; }
 .sprachwahl label { display: inline; margin: 0; color: var(--text-muted); font-weight: normal; }
 .sprachwahl select { flex: none; padding: 4px 8px; font-size: 13px; }
 
-/* Aktionen je Teilnehmer: Umbenennen klappt ein kleines Formular auf */
+/* Actions per participant: Rename folds open a small form */
 td.aktionen { text-align: right; white-space: nowrap; }
 td.aktionen > * { vertical-align: middle; }
 details.umbenennen { display: inline-block; text-align: left; }
@@ -362,12 +362,12 @@ details.umbenennen[open] > summary { color: var(--text-strong); }
 details.umbenennen form { display: flex; margin: 6px 0 2px; gap: 6px; }
 details.umbenennen input { width: 12em; padding: 6px 8px; }
 
-/* Aufklappbarer Bereich, z. B. „Spitznamen ändern“ */
+/* Section that folds open, e.g. "Change nickname" */
 details.aufklapper { margin-top: 16px; }
 details.aufklapper > summary { cursor: pointer; color: var(--text-strong); font-weight: 600; }
 details.aufklapper[open] > summary { margin-bottom: 8px; }
 
-/* Entwurfs-Kacheln wie auf der layerling-Startseite */
+/* Design tiles as on the layerling start page */
 .kacheln {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
@@ -432,7 +432,7 @@ input[type=file] { flex: 1 1 220px; font: inherit; font-size: 14px; }
   details.klasse > summary, .klasse-inhalt { padding-left: 14px; padding-right: 14px; }
 }
 
-/* Anmeldestreifen zum Ausdrucken (print.php): untereinander, zwischen ihnen gestrichelte Schnittlinien. */
+/* Login slips for printing (print.php): one below the other, dashed cutting lines between them. */
 body.druck { background: #fff; }
 .druck-leiste {
   display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
