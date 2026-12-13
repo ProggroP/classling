@@ -22,6 +22,7 @@ function db(): PDO
     $pdo->exec('PRAGMA journal_mode = WAL');
     $pdo->exec('PRAGMA busy_timeout = 5000');
     schema_anlegen($pdo);
+    ordner_umbenennen($pdo);
     return $pdo;
 }
 
@@ -200,8 +201,7 @@ function spitzname_problem(string $spitzname): ?string
 }
 
 /**
- * Spitzname ändern. Der Ordner hängt an der Kennung, nicht am Namen: alle Entwürfe bleiben, wo sie sind.
- * Gibt einen Fehlertext zurück oder null.
+ * Changes a nickname; the folder is renamed with it, designs included. Returns an error text or null.
  */
 function spitzname_aendern(int $teilnehmerId, int $klasseId, string $neu): ?string
 {
@@ -215,6 +215,8 @@ function spitzname_aendern(int $teilnehmerId, int $klasseId, string $neu): ?stri
         return t('nickname.taken', ['name' => $neu]);
     }
     db()->prepare('UPDATE teilnehmer SET spitzname = ? WHERE id = ? AND klasse_id = ?')->execute([$neu, $teilnehmerId, $klasseId]);
+    // The folder follows the new name; the designs move with it.
+    kennungen_auffrischen($klasseId, $teilnehmerId);
     return null;
 }
 
@@ -224,23 +226,105 @@ function spitzname_bereinigen(string $roh): string
     return trim(preg_replace('/\s+/u', ' ', $roh) ?? '');
 }
 
-function teilnehmer_anlegen(int $klasseId, string $code, string $spitzname): array
+/**
+ * Folder name (kennung) of a participant: shortened class name plus nickname, e.g. "2027-03-vhs-fruehjahr-anna".
+ * layerling lists the folders by name, so the participants of one class stand together. Renaming the class or
+ * the nickname renames the folder too (kennungen_auffrischen).
+ */
+function teilnehmer_kennung(string $klassenName, string $spitzname, ?int $ausser = null): string
 {
-    $basis = strtolower($code) . '-' . kennung_teil($spitzname);
+    // At most 30 characters, cut after a whole word ("2027-03-vhs-fruehjahr", not "...-fruehjahr-ei").
+    $klasse = kennung_teil($klassenName);
+    if (strlen($klasse) > 30) {
+        $kurz = substr($klasse, 0, 31);
+        $klasse = strrpos($kurz, '-') > 0 ? substr($kurz, 0, (int) strrpos($kurz, '-')) : substr($klasse, 0, 30);
+    }
+    $klasse = trim($klasse, '-');
+    $basis = ($klasse === '' ? 'class' : $klasse) . '-' . kennung_teil($spitzname);
     $kennung = $basis;
     $n = 2;
-    while (true) {
-        $stmt = db()->prepare('SELECT 1 FROM teilnehmer WHERE kennung = ?');
-        $stmt->execute([$kennung]);
-        if (!$stmt->fetchColumn()) {
-            break;
-        }
+    $frei = static function (string $k) use ($ausser): bool {
+        $stmt = db()->prepare('SELECT 1 FROM teilnehmer WHERE kennung = ? AND id IS NOT ?');
+        $stmt->execute([$k, $ausser]);
+        return !$stmt->fetchColumn() && !is_dir(KURS_ENTWUERFE . DIRECTORY_SEPARATOR . '.users' . DIRECTORY_SEPARATOR . $k);
+    };
+    while (!$frei($kennung)) {
         $kennung = $basis . '-' . $n++;
     }
+    return $kennung;
+}
+
+/** Folder name of a teacher. */
+function lehrer_kennung(string $benutzername): string
+{
+    return 'teacher-' . kennung_teil($benutzername);
+}
+
+function teilnehmer_anlegen(int $klasseId, string $code, string $spitzname): array
+{
+    $stmt = db()->prepare('SELECT name FROM klasse WHERE id = ?');
+    $stmt->execute([$klasseId]);
+    $kennung = teilnehmer_kennung((string) $stmt->fetchColumn(), $spitzname);
     db()->prepare('INSERT INTO teilnehmer (klasse_id, spitzname, kennung) VALUES (?, ?, ?)')
         ->execute([$klasseId, $spitzname, $kennung]);
     // Wer neu dazukommt, bekommt gleich die Startentwürfe der Klasse.
     require_once __DIR__ . '/designs.php';
     vorlagen_geben($klasseId, $kennung);
     return ['id' => (int) db()->lastInsertId(), 'spitzname' => $spitzname, 'kennung' => $kennung];
+}
+
+/**
+ * Moves a user folder in data/designs/.users from one name to another. True when the row may take the new
+ * name: the folder was moved, or there was none yet (it is created on the first save). False when a folder
+ * of the new name exists already or the move failed; the row then keeps its old name and nothing is lost.
+ */
+function ordner_umziehen(string $alt, string $neu): bool
+{
+    if ($alt === $neu) {
+        return false;
+    }
+    $users = KURS_ENTWUERFE . DIRECTORY_SEPARATOR . '.users' . DIRECTORY_SEPARATOR;
+    if (!is_dir($users . $alt)) {
+        return !file_exists($users . $neu);
+    }
+    return !file_exists($users . $neu) && @rename($users . $alt, $users . $neu);
+}
+
+/**
+ * Gives the participants of a class (or one of them) the folder name that matches their current class name and
+ * nickname. layerling asks store.php for the folder on every request, so an open editor saves into the new
+ * folder from then on.
+ */
+function kennungen_auffrischen(int $klasseId, ?int $teilnehmerId = null): void
+{
+    $stmt = db()->prepare('SELECT t.id, t.spitzname, t.kennung, k.name FROM teilnehmer t JOIN klasse k ON k.id = t.klasse_id
+        WHERE t.klasse_id = ? AND (? IS NULL OR t.id = ?)');
+    $stmt->execute([$klasseId, $teilnehmerId, $teilnehmerId]);
+    foreach ($stmt->fetchAll() as $t) {
+        $neu = teilnehmer_kennung($t['name'], $t['spitzname'], (int) $t['id']);
+        if ($neu !== $t['kennung'] && ordner_umziehen($t['kennung'], $neu)) {
+            db()->prepare('UPDATE teilnehmer SET kennung = ? WHERE id = ?')->execute([$neu, $t['id']]);
+        }
+    }
+}
+
+/**
+ * One-time move to the folder names of 13.12.2026 (database user_version 1): teachers "lehrer-x" become
+ * "teacher-x", participants "<class code>-<nickname>" become "<class name>-<nickname>".
+ */
+function ordner_umbenennen(PDO $pdo): void
+{
+    if ((int) $pdo->query('PRAGMA user_version')->fetchColumn() >= 1) {
+        return;
+    }
+    foreach ($pdo->query('SELECT id, benutzername, kennung FROM lehrer')->fetchAll() as $l) {
+        $neu = lehrer_kennung($l['benutzername']);
+        if (ordner_umziehen($l['kennung'], $neu)) {
+            $pdo->prepare('UPDATE lehrer SET kennung = ? WHERE id = ?')->execute([$neu, $l['id']]);
+        }
+    }
+    foreach ($pdo->query('SELECT id FROM klasse')->fetchAll(PDO::FETCH_COLUMN) as $klasseId) {
+        kennungen_auffrischen((int) $klasseId);
+    }
+    $pdo->exec('PRAGMA user_version = 1');
 }

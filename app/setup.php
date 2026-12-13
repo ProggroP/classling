@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fehler = t('setup.password_mismatch');
     } else {
         db()->prepare('INSERT INTO lehrer (name, benutzername, kennung, passwort_hash) VALUES (?, ?, ?, ?)')
-            ->execute([$name, $benutzername, 'lehrer-' . kennung_teil($benutzername), password_hash($passwort, PASSWORD_DEFAULT)]);
+            ->execute([$name, $benutzername, lehrer_kennung($benutzername), password_hash($passwort, PASSWORD_DEFAULT)]);
         anmelden('lehrer', (int) db()->lastInsertId());
         meldung(t('setup.welcome'));
         umleiten('teacher.php');

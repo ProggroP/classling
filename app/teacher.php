@@ -45,6 +45,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             meldung(t('teacher.class_created', ['name' => $name, 'code' => $code]));
             umleiten('teacher.php#class-' . db()->lastInsertId());
 
+        case 'klasse_umbenennen':
+            $k = eigene_klasse($wer['id'], $klasseId);
+            $name = trim(preg_replace('/\s+/u', ' ', (string) ($_POST['name'] ?? '')) ?? '');
+            if ($name === '' || zeichen($name) > 60) {
+                $fehler = t('teacher.class_name_invalid');
+                $fehlerKlasse = (int) $k['id'];
+                break;
+            }
+            if ($name !== $k['name']) {
+                db()->prepare('UPDATE klasse SET name = ? WHERE id = ?')->execute([$name, $k['id']]);
+                kennungen_auffrischen((int) $k['id']);
+                meldung(t('teacher.class_renamed', ['old' => $k['name'], 'new' => $name]));
+            }
+            umleiten('teacher.php#class-' . $k['id']);
+
         case 'teilnehmer_neu':
             $k = eigene_klasse($wer['id'], $klasseId);
             $namen = preg_split('/[\r\n,;]+/', (string) ($_POST['namen'] ?? '')) ?: [];
@@ -209,6 +224,16 @@ kopf(t('teacher.title'), $wer);
     <?php endforeach; ?>
     <form method="post" onsubmit="<?= rueckfrage(t('teacher.delete_class_confirm', ['name' => $k['name']])) ?>"><?= csrf_feld() ?><input type="hidden" name="aktion" value="klasse_weg"><input type="hidden" name="klasse" value="<?= $kid ?>"><button class="knopf leise gefahr"><?= th('teacher.delete_class') ?></button></form>
   </div>
+
+  <details class="umbenennen" style="margin-top: 12px">
+    <summary class="knopf leise"><?= th('teacher.rename_class') ?></summary>
+    <form method="post" class="zeile">
+      <?= csrf_feld() ?><input type="hidden" name="aktion" value="klasse_umbenennen"><input type="hidden" name="klasse" value="<?= $kid ?>">
+      <input type="text" name="name" value="<?= h($k['name']) ?>" maxlength="60" required aria-label="<?= h(t('teacher.rename_class')) ?>">
+      <button class="knopf"><?= th('common.save') ?></button>
+    </form>
+    <p class="gedaempft"><?= th('teacher.rename_class_hint') ?></p>
+  </details>
 
   <?php if (count(sprachen()) > 1): ?>
   <form method="post" class="zeile" style="margin-top: 12px">

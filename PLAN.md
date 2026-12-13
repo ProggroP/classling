@@ -58,10 +58,19 @@ Damit braucht es keinen Proxy, kein Docker, kein Root: das Hetzner-Webhosting
 (PHP 8.3, `.htaccess`) wie beim Stundenzettel reicht, und es ist aus jedem
 Kursraum erreichbar.
 
-**Benutzerkennung:** `<klassencode>-<spitzname>` klein geschrieben, nur
-`a-z0-9_.-`. Genau so formt layerling den Namen auch selbst um
-(`user_folder_name`), also stimmen Ordner und Kennung überein. Durch das Präfix
-stehen die Ordner einer Klasse in „Students“ beieinander.
+**Benutzerkennung:** `<klassenname>-<spitzname>` klein geschrieben, nur
+`a-z0-9-`, der Klassenteil auf höchstens 30 Zeichen am Wortende gekürzt
+(seit 13.12.2026; vorher `<klassencode>-<spitzname>` und `lehrer-<name>`, die
+Datenbank stellt einmal um, `PRAGMA user_version = 1`). Kursleitung:
+`teacher-<benutzername>`. Genau so formt layerling den Namen auch selbst um
+(`user_folder_name`), also stimmen Ordner und Kennung überein. layerling sortiert
+nach Namen, also stehen die Ordner einer Klasse in „Students“ beieinander;
+Klassennamen mit Jahr und Monat vorn (`2027-03 VHS Frühjahr`) sortieren
+zeitlich, ein „z“ vorn schiebt alte Klassen nach unten. Beim Umbenennen von
+Klasse oder Spitzname ziehen die Ordner mit (`kennungen_auffrischen`);
+store.php holt die Kennung bei jeder Anfrage, ein offener Editor speichert
+danach in den neuen Ordner.
+Liegt schon ein Ordner gleichen Namens (gelöschter Teilnehmer), gibt es `-2`.
 
 **Startentwürfe:** Die Lehrkraft lädt eine `.lyl` hoch oder wählt eine aus ihrem
 Ordner; die App kopiert sie in `.users/<kennung>/` jedes Teilnehmenden der Klasse.
@@ -148,8 +157,8 @@ Gefunden:
    layerlings `localStorage` und IndexedDB, Offline-Cache bleibt), `kurs.css`.
    `lib/`: `db.php` (SQLite, Schema, Codes, Kennungen), `sitzung.php`
    (Sitzung, CSRF, `angemeldet()` prüft bei jeder Anfrage gegen die Datenbank,
-   auch im Wrapper), `layout.php`. Kennungen: `<code>-<spitzname>` bzw.
-   `lehrer-<benutzername>`, Umlaute umgeschrieben. Kein `mbstring` nötig.
+   auch im Wrapper), `layout.php`. Kennungen: damals `<code>-<spitzname>` bzw.
+   `lehrer-<benutzername>` (heute siehe „Benutzerkennung“), Umlaute umgeschrieben. Kein `mbstring` nötig.
    Getestet: Einrichtung, Klasse, Eintragen (mit Umlauten), Anmeldung mit
    Code in Kleinbuchstaben und Leerzeichen, falscher Code, CSRF fehlt → 400,
    Teilnehmer auf Lehrerseite → umgeleitet, ruhende Klasse → store.php 401,
