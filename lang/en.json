@@ -5,7 +5,7 @@
   "brand.tagline": "3D modelling in class, with layerling",
   "nav.logout": "Log out",
   "nav.open_layerling": "Open layerling",
-  "footer.credit": "Modelling is done with {layerling} (AGPL-3.0, source code on GitHub).",
+  "footer.credit": "{app} is an independent project, not an official part of layerling. Modelling is done with {layerling} (AGPL-3.0, source code on GitHub).",
   "footer.language": "Language",
   "common.save": "Save",
   "time.today": "today {time}",

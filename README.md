@@ -4,6 +4,9 @@ Teacher / class / student management for 3D modelling courses (adult education, 
 in the spirit of Tinkercad Classrooms, with the unmodified static export of
 [layerling](https://github.com/henmedia/layerling) (AGPL-3.0) as the modelling tool.
 
+classling is an independent project and not an official part of layerling. The name is
+used with the kind permission of layerling's author.
+
 - Teachers create classes with a short class code, add students by nickname (or let
   them join themselves), hand out starter designs and look at every student's work.
 - Students log in with class code and nickname, no e-mail or password, and get their
@@ -40,6 +43,18 @@ python3 hochladen.py     # FTPS mirror to the host (asks for the password)
 
 `lib/config.local.php` (setup key) and `upload.ini` (FTP host and user) are local
 only. Details and decisions are in `PLAN.md` (German).
+
+## Backup
+
+Everything worth keeping is in `data/` next to the web root: the database
+`classling.sqlite` (classes, participants, teacher accounts) and the designs in
+`designs/` and `starters/`. `sessions/` and `.thumbnails/` folders can be left out;
+layerling recreates thumbnails when a design is saved. Copy `classling.sqlite` together
+with any `classling.sqlite-wal` / `-shm` files, ideally when nobody is working (e.g. at
+night). To restore, put the folder back and make it writable for PHP.
+
+An FTP account limited to `data/` is enough for an off-site copy, e.g. with
+`rclone sync` from the hosting's FTPS to any storage rclone supports.
 
 ## Translations
 

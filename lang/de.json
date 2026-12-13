@@ -4,7 +4,7 @@
   "brand.tagline": "3D-Modellieren im Kurs, mit layerling",
   "nav.logout": "Abmelden",
   "nav.open_layerling": "layerling öffnen",
-  "footer.credit": "Modelliert wird mit {layerling} (AGPL-3.0, Quellcode auf GitHub).",
+  "footer.credit": "{app} ist ein unabhängiges Projekt und kein offizieller Teil von layerling. Modelliert wird mit {layerling} (AGPL-3.0, Quellcode auf GitHub).",
   "footer.language": "Sprache",
   "common.save": "Speichern",
   "time.today": "heute {time}",

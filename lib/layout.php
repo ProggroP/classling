@@ -53,7 +53,7 @@ function fuss(): void
     ?>
 <footer class="fuss">
   <?= sprachwahl() ?>
-  <p><?= str_replace('{layerling}', '<a href="https://github.com/henmedia/layerling">layerling</a>', th('footer.credit')) ?></p>
+  <p><?= str_replace('{layerling}', '<a href="https://github.com/henmedia/layerling">layerling</a>', th('footer.credit', ['app' => KURS_NAME])) ?></p>
 </footer>
 </main>
 </body>
