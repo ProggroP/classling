@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Prüft von außen, ob die Schutzregeln auf dem Server greifen (.htaccess, Wrapper, Sperren).
-# Aufruf: ./fernpruefung.sh [https://kurs.kark.org]
+# Aufruf: ./remote-check.sh [https://kurs.kark.org]
 set -uo pipefail
 U="${1:-https://kurs.kark.org}"
 fehler=0

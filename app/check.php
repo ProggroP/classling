@@ -1,6 +1,6 @@
 <?php
 // Selbsttest nach dem Upload. Zeigt nur Ja/Nein und Grenzwerte, keine Pfade oder Daten.
-// Nach erfolgreichem Test löschen (bauen.sh legt sie bei jedem Bauen neu an, hochladen.py lässt sie weg).
+// Nach erfolgreichem Test löschen (build.sh legt sie bei jedem Bauen neu an, upload.py lässt sie weg).
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/config.php';

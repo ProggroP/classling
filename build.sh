@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Baut public/ zusammen: layerling-Export an der Wurzel, davor unser store.php, unsere App unter /class/.
 # Aufruf aus WSL:
-#   ./bauen.sh                    nur die App neu kopieren (schnell)
-#   ./bauen.sh --editor [pfad]    auch den layerling-Export neu einbauen (Standard: Export im Klon)
+#   ./build.sh                    nur die App neu kopieren (schnell)
+#   ./build.sh --editor [pfad]    auch den layerling-Export neu einbauen (Standard: Export im Klon)
 set -euo pipefail
 hier="$(cd "$(dirname "$0")" && pwd)"
 ziel="$hier/public"
@@ -23,7 +23,7 @@ if [ "${1:-}" = "--editor" ] || [ ! -f "$ziel/index.html" ]; then
 fi
 # Reste älterer Stände entfernen.
 rm -f "$ziel/store-layerling.php" "$ziel/LAYERLING_VERSION.txt"
-[ -f "$hier/vendor/layerling-store.php" ] || { echo "vendor/layerling-store.php fehlt: ./bauen.sh --editor" >&2; exit 1; }
+[ -f "$hier/vendor/layerling-store.php" ] || { echo "vendor/layerling-store.php fehlt: ./build.sh --editor" >&2; exit 1; }
 
 cp "$hier/app/store.php" "$ziel/store.php"
 cp "$hier/server/public.htaccess" "$ziel/.htaccess"

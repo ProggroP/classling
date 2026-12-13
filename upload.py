@@ -8,10 +8,10 @@ später geändert wurde als auf dem Server (nur die Größe reicht nicht: aus
 sitzung.php wurde session.php, gleich lang, und store.php blieb alt).
 
 Aufruf aus WSL im Projektordner, in einem eigenen Terminal (fragt nach dem Passwort):
-    python3 hochladen.py                 Upload
-    python3 hochladen.py --probe         nur zeigen, was übertragen würde
-    python3 hochladen.py --mit-check     check.php mit hochladen (Selbsttest)
-    python3 hochladen.py --loeschen      auf dem Server Dateien entfernen, die es hier nicht mehr gibt
+    python3 upload.py                 Upload
+    python3 upload.py --dry-run       nur zeigen, was übertragen würde (alt: --probe)
+    python3 upload.py --with-check    check.php mit hochladen, Selbsttest (alt: --mit-check)
+    python3 upload.py --delete        auf dem Server Dateien entfernen, die es hier nicht mehr gibt (alt: --loeschen)
 
 Zugangsdaten: Host und Benutzer stehen in upload.ini (nicht im Repo):
     [ftp]
@@ -39,7 +39,7 @@ def lokale_dateien(mit_check: bool) -> dict:
     for ordner in ORDNER:
         basis = os.path.join(HIER, ordner)
         if not os.path.isdir(basis):
-            sys.exit(f"{ordner}/ fehlt. Erst ./bauen.sh ausführen.")
+            sys.exit(f"{ordner}/ fehlt. Erst ./build.sh ausführen.")
         for wurzel, _, namen in os.walk(basis):
             for name in namen:
                 voll = os.path.join(wurzel, name)
@@ -101,9 +101,10 @@ def ordner_anlegen(ftp: ftplib.FTP_TLS, pfad: str, bekannt: set) -> None:
 
 
 def main() -> None:
-    probe = "--probe" in sys.argv
-    mit_check = "--mit-check" in sys.argv
-    loeschen = "--loeschen" in sys.argv
+    # English options; the German ones from before keep working.
+    probe = "--dry-run" in sys.argv or "--probe" in sys.argv
+    mit_check = "--with-check" in sys.argv or "--mit-check" in sys.argv
+    loeschen = "--delete" in sys.argv or "--loeschen" in sys.argv
 
     ini = configparser.ConfigParser()
     if not ini.read(os.path.join(HIER, "upload.ini")):

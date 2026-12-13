@@ -60,7 +60,7 @@ be writable for PHP (for `data/`).
 2. **Assemble the web root** (bash, e.g. WSL or Linux):
 
    ```sh
-   ./bauen.sh --editor /path/to/layerling/apps/web/.next-export
+   ./build.sh --editor /path/to/layerling/apps/web/.next-export
    ```
 
    This copies the export into `public/`, moves layerling's `store.php` to `vendor/`,
@@ -76,10 +76,12 @@ be writable for PHP (for `data/`).
    ```
 
 4. **Upload** `public/`, `lib/`, `vendor/` and `lang/` next to each other and point the
-   domain's web root at `public/`. `hochladen.py` does this over FTPS (host, user and
+   domain's web root at `public/`. `upload.py` does this over FTPS (host, user and
    target folder in `upload.ini`, see the top of the script); any other way works too.
-5. **Check** `https://your-domain/class/check.php`: everything should be green.
-   `./fernpruefung.sh https://your-domain` checks the access rules from outside.
+5. **Check** the installation: upload once with `python3 upload.py --with-check`, open
+   `https://your-domain/class/check.php` (everything should be green), then upload again
+   with `python3 upload.py --delete`, which takes the check page off the server.
+   `./remote-check.sh https://your-domain` checks the access rules from outside.
 6. **Create the first teacher account** at
    `https://your-domain/class/setup.php?schluessel=<your setup key>`. After that the
    setup page is closed for good.
@@ -88,8 +90,32 @@ Behind Cloudflare or another proxy, classling uses `CF-Connecting-IP` only for r
 that really come from Cloudflare's networks (`lib/db.php`), so the login lock counts
 the real visitors.
 
-The helper scripts (`bauen.sh`, `hochladen.py`, `fernpruefung.sh`) still talk German on
+The helper scripts (`build.sh`, `upload.py`, `remote-check.sh`) still talk German on
 the command line; their options are described at the top of each file.
+
+## Updating
+
+**A new layerling version**
+
+1. Read layerling's [changelog](https://github.com/henmedia/layerling/blob/main/docs/CHANGELOG.md)
+   for changes to `store.php`, `LAYERLING_USER_HEADER`, `LAYERLING_TEACHERS` or the
+   localStorage keys listed below: classling depends on exactly these.
+2. Pull and build the static export in your layerling clone as in step 1 above.
+3. Run `./build.sh --editor /path/to/layerling/apps/web/.next-export`. Do not copy the
+   export over `public/` by hand: `build.sh` moves layerling's `store.php` out of the web
+   root, and only then is every save checked by classling's wrapper.
+4. Upload with `python3 upload.py --delete`: a new export brings new file names, and the
+   old ones should not stay on the server.
+5. Run `./remote-check.sh https://your-domain` and save a design once as a participant.
+
+Open browsers pick up the new layerling version through its service worker by themselves.
+
+**A new classling version**
+
+`git pull`, `./build.sh`, `python3 upload.py --delete`. Changes to the database or the data
+folder are applied by the app itself on the first request.
+
+In both cases `data/` (database, designs, starters) is never uploaded or overwritten.
 
 ## Settings classling passes to layerling
 
