@@ -1,5 +1,7 @@
 # layerling-klasse – Plan
 
+> **Name:** seit 13.12.2026 **classling** (vorher „Kurswerkstatt“), Repo `ProggroP/classling`.
+
 Eine Klassenverwaltung im Stil von Tinkercad für die VHS-Kurse, mit layerling als
 Editor. Lehrkraft legt Klassen an, Teilnehmende melden sich mit Klassencode und
 Spitzname an, jeder arbeitet in seinem eigenen Ordner, die Lehrkraft sieht alle

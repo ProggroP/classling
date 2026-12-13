@@ -17,7 +17,7 @@ $erlaubt = defined('KURS_EINRICHT_SCHLUESSEL') && KURS_EINRICHT_SCHLUESSEL !== '
 if (!$erlaubt) {
     http_response_code(403);
     kopf(t('setup.title'), null, 'schmal');
-    echo '<h1>' . th('setup.locked_heading') . '</h1><div class="hinweis">' . th('setup.locked_text') . '</div>';
+    echo '<h1>' . th('setup.locked_heading') . '</h1><div class="hinweis">' . th('setup.locked_text', ['app' => KURS_NAME]) . '</div>';
     fuss();
     exit;
 }
@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 kopf(t('setup.title'), null, 'schmal');
 ?>
-<h1><?= th('setup.heading') ?></h1>
+<h1><?= th('setup.heading', ['app' => KURS_NAME]) ?></h1>
 <p><?= th('setup.intro') ?></p>
 <?php if ($fehler !== null): ?>
 <div class="hinweis fehler"><?= h($fehler) ?></div>

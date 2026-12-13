@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lädt die Kurswerkstatt per FTPS auf das Hetzner-Webhosting.
+"""Lädt classling per FTPS auf das Hetzner-Webhosting.
 
 Spiegelt public/, lib/, vendor/ und lang/ nach <ziel>/ (Standard: /public_html/kurs).
 daten/ wird nie hochgeladen: dort entstehen auf dem Server Datenbank, Sitzungen

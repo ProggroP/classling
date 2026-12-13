@@ -49,10 +49,10 @@
   "logout.progress": "Logging you out …",
 
   "setup.title": "Setup",
-  "setup.heading": "Set up Kurswerkstatt",
+  "setup.heading": "Set up {app}",
   "setup.intro": "There is no teacher yet. Create your account here.",
   "setup.locked_heading": "Not set up yet",
-  "setup.locked_text": "Kurswerkstatt is being set up. Please try again later.",
+  "setup.locked_text": "{app} is being set up. Please try again later.",
   "setup.name": "Name (shown to others)",
   "setup.password": "Password (at least 10 characters)",
   "setup.password_repeat": "Repeat password",

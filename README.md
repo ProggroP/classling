@@ -1,4 +1,4 @@
-# Kurswerkstatt
+# classling
 
 Teacher / class / student management for 3D modelling courses (adult education, VHS),
 in the spirit of Tinkercad Classrooms, with the unmodified static export of

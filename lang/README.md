@@ -1,6 +1,6 @@
-# Translating Kurswerkstatt
+# Translating classling
 
-Every text you see in Kurswerkstatt lives in this folder, one JSON file per language.
+Every text you see in classling lives in this folder, one JSON file per language.
 English (`en.json`) is the source: every other language falls back to English for any
 text it does not have yet, so a half-finished translation never breaks a page.
 
@@ -23,7 +23,7 @@ You need no PHP knowledge to translate. Changes reach the server through a pull 
    on the server; no code change is needed.
 
 Languages layerling knows: `en ms cs da de es fr it hu nl nb pl pt-pt pt-br ro sl fi sv tr ru he ar th ko ja zh-cn zh-tw`.
-Another code works for Kurswerkstatt, but layerling then stays in its own language.
+Another code works for classling, but layerling then stays in its own language.
 
 ## Rules for texts
 

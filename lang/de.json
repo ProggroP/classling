@@ -48,10 +48,10 @@
   "logout.progress": "Du wirst abgemeldet …",
 
   "setup.title": "Einrichten",
-  "setup.heading": "Kurswerkstatt einrichten",
+  "setup.heading": "{app} einrichten",
   "setup.intro": "Noch gibt es keine Kursleitung. Lege hier dein Konto an.",
   "setup.locked_heading": "Noch nicht eingerichtet",
-  "setup.locked_text": "Die Kurswerkstatt wird gerade eingerichtet. Bitte später noch einmal versuchen.",
+  "setup.locked_text": "{app} wird gerade eingerichtet. Bitte später noch einmal versuchen.",
   "setup.name": "Name (wird angezeigt)",
   "setup.password": "Passwort (mindestens 10 Zeichen)",
   "setup.password_repeat": "Passwort wiederholen",

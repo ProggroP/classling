@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/sitzung.php';
 
-const KURS_NAME = 'Kurswerkstatt';
+const KURS_NAME = 'classling';
 
 function kopf(string $titel, ?array $wer = null, string $klasse = ''): void
 {

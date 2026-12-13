@@ -1,4 +1,4 @@
-# Kurswerkstatt (kurs.kark.org): wird von bauen.sh als public/.htaccess abgelegt.
+# classling (kurs.kark.org): wird von bauen.sh als public/.htaccess abgelegt.
 
 Options -Indexes
 

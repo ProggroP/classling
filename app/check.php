@@ -58,7 +58,7 @@ header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store');
 $alle = !in_array(false, array_column($pruefungen, 1), true);
 ?><!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><title>Selbsttest – Kurswerkstatt</title><link rel="stylesheet" href="kurs.css?v=<?= (int) @filemtime(__DIR__ . '/kurs.css') ?>"></head>
+<html lang="de"><head><meta charset="utf-8"><title>Selbsttest – classling</title><link rel="stylesheet" href="kurs.css?v=<?= (int) @filemtime(__DIR__ . '/kurs.css') ?>"></head>
 <body><main class="seite schmal">
 <h1>Selbsttest</h1>
 <div class="hinweis <?= $alle ? 'ok' : 'fehler' ?>"><?= $alle ? 'Alles in Ordnung. Diese Datei jetzt löschen.' : 'Nicht alles in Ordnung, siehe unten.' ?></div>
