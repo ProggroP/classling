@@ -14,6 +14,12 @@ if (is_file(__DIR__ . '/config.local.php')) {
 defined('KURS_COOKIE_PFAD') || define('KURS_COOKIE_PFAD', '/');
 defined('KURS_APP_PFAD') || define('KURS_APP_PFAD', '/class/');
 
+/**
+ * Address printed on the login slips, e.g. "classling.example.org". Empty: the host the browser asked for.
+ * Set it in config.local.php when the server sees an internal name behind a proxy.
+ */
+defined('KURS_ADRESSE') || define('KURS_ADRESSE', '');
+
 /** Datenordner außerhalb des Webroots. */
 defined('KURS_DATEN') || define('KURS_DATEN', dirname(__DIR__) . DIRECTORY_SEPARATOR . 'data');
 

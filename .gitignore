@@ -5,3 +5,6 @@ lib/config.local.php
 vendor/
 upload.ini
 EINRICHTEN.txt
+__pycache__/
+# Personal working notes (German), kept locally
+PLAN.md

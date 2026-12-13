@@ -1,7 +1,7 @@
 # classling
 
-Teacher / class / student management for 3D modelling courses (adult education, VHS),
-in the spirit of Tinkercad Classrooms, with the unmodified static export of
+Teacher / class / student management for 3D modelling courses (adult education, schools,
+makerspaces), in the spirit of Tinkercad Classrooms, with the unmodified static export of
 [layerling](https://github.com/henmedia/layerling) (AGPL-3.0) as the modelling tool.
 
 classling is an independent project and not an official part of layerling. The name is
@@ -11,7 +11,16 @@ used with the kind permission of layerling's author.
   them join themselves), hand out starter designs and look at every student's work.
 - Students log in with class code and nickname, no e-mail or password, and get their
   own server folder in layerling.
-- Runs on plain PHP shared hosting (PHP ≥ 8.1, SQLite), no reverse proxy needed.
+- Login slips to print and cut: class code and nickname for every student, twelve to a page.
+- Runs on plain PHP shared hosting (PHP ≥ 8.1, SQLite), no reverse proxy, no Docker.
+- English and German, more languages through a pull request (see [Translations](#translations)).
+
+| | |
+|---|---|
+| ![Login with class code and nickname](docs/screenshots/login.png) | ![Teacher page with a class opened](docs/screenshots/teacher.png) |
+| Students log in with class code and nickname. | Teachers manage classes, codes and participants. |
+| ![The designs of a class with previews](docs/screenshots/class.png) | ![Login slips to print and cut](docs/screenshots/slips.png) |
+| Starter designs and every participant's work at a glance. | Login slips, one strip per participant. |
 
 ## How it works
 
@@ -21,28 +30,66 @@ proxy, `app/store.php` wraps the original: it checks the PHP session, sets both
 variables and the user header, and then includes layerling's `store.php`, which lives
 outside the web root in `vendor/`.
 
+Each user gets a folder `.users/<name>` in layerling's shared projects folder: teachers
+`teacher-<username>`, participants `<class name>-<nickname>`. layerling lists the folders
+by name, so participants of one class stand together; class names that start with year
+and month (`2027-03 3D printing`) sort by date. Renaming a class or a nickname renames
+the folders too.
+
 ```
 public/            web root (built, not in git): layerling export + our store.php
-public/class/     the class management app (copied from app/)
+public/class/      the class management app (copied from app/)
 lib/               shared PHP (config, DB, session, layout), outside the web root
 vendor/            layerling's original store.php (built, not in git)
-daten/             SQLite DB, sessions, designs (server only, not in git)
+data/              SQLite DB, sessions, designs (server only, not in git)
 server/            .htaccess and .user.ini templates
 lang/              translations (JSON), outside the web root
 tools/             i18n-check.php, run on every pull request
 ```
 
-## Build and deploy
+## Installation
 
-```sh
-./bauen.sh --editor      # copy the layerling static export into public/ (WSL)
-./bauen.sh               # copy only the app
-python3 hochladen.py     # FTPS mirror to the host (asks for the password)
-./fernpruefung.sh        # check access rules from outside
-```
+You need a host with PHP ≥ 8.1 (`pdo_sqlite`, `zip`), Apache with `.htaccess` and
+`mod_rewrite`, and a (sub)domain of its own: layerling has to sit at the root of an
+address, classling runs under `/class/` next to it. The folder above the web root has to
+be writable for PHP (for `data/`).
 
-`lib/config.local.php` (setup key) and `upload.ini` (FTP host and user) are local
-only. Details and decisions are in `PLAN.md` (German).
+1. **Build layerling's static export** in a clone of
+   [henmedia/layerling](https://github.com/henmedia/layerling) (`node scripts/build-static-export.mjs`,
+   see layerling's README). The result is in `apps/web/.next-export/`.
+2. **Assemble the web root** (bash, e.g. WSL or Linux):
+
+   ```sh
+   ./bauen.sh --editor /path/to/layerling/apps/web/.next-export
+   ```
+
+   This copies the export into `public/`, moves layerling's `store.php` to `vendor/`,
+   puts our wrapper and the app in place and runs the syntax and translation checks.
+   Later runs without `--editor` copy only the app.
+3. **Set a setup key** in `lib/config.local.php` (not in git):
+
+   ```php
+   <?php
+   const KURS_EINRICHT_SCHLUESSEL = 'some-long-random-string';
+   // optional: address printed on the login slips, if the server sees another host name behind a proxy
+   // define('KURS_ADRESSE', 'classling.example.org');
+   ```
+
+4. **Upload** `public/`, `lib/`, `vendor/` and `lang/` next to each other and point the
+   domain's web root at `public/`. `hochladen.py` does this over FTPS (host, user and
+   target folder in `upload.ini`, see the top of the script); any other way works too.
+5. **Check** `https://your-domain/class/check.php`: everything should be green.
+   `./fernpruefung.sh https://your-domain` checks the access rules from outside.
+6. **Create the first teacher account** at
+   `https://your-domain/class/setup.php?schluessel=<your setup key>`. After that the
+   setup page is closed for good.
+
+Behind Cloudflare or another proxy, classling uses `CF-Connecting-IP` only for requests
+that really come from Cloudflare's networks (`lib/db.php`), so the login lock counts
+the real visitors.
+
+The helper scripts (`bauen.sh`, `hochladen.py`, `fernpruefung.sh`) still talk German on
+the command line; their options are described at the top of each file.
 
 ## Settings classling passes to layerling
 
@@ -79,5 +126,6 @@ for how to fix a text or add a language through a pull request.
 
 ## License
 
-The code in this repository is private. layerling is served unmodified; its source is
-linked in the page footer.
+classling is free software under the [GNU Affero General Public License v3.0](LICENSE),
+like layerling. If you run a modified version for others, offer them its source code.
+layerling is served unmodified; its source is linked in the page footer.

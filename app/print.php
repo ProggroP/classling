@@ -20,7 +20,7 @@ $stmt->execute([$klasse['id']]);
 $namen = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
 // Adresse, die auf dem Streifen steht: ohne https://, damit sie kurz bleibt und sich leicht abtippen lässt.
-$host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+$host = KURS_ADRESSE !== '' ? KURS_ADRESSE : (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
 $adresse = $host . rtrim(KURS_APP_PFAD, '/');
 
 sitzung_starten();

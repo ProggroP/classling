@@ -151,6 +151,19 @@ function kachel(array $e, ?string $bild, ?string $link, string $unten): string
         : '<div class="kachel">' . $innen . '</div>';
 }
 
+/**
+ * Preview of a starter design. The starters folder is not reachable through store.php, so the (small) PNG is
+ * put into the page as a data URL; null when there is no preview yet.
+ */
+function vorlage_bild(int $klasseId, array $v): ?string
+{
+    $datei = vorschau_datei(vorlagen_ordner($klasseId), $v['datei']);
+    if ($datei === null || filesize($datei) > 1024 * 1024) {
+        return null;
+    }
+    return 'data:image/png;base64,' . base64_encode((string) file_get_contents($datei));
+}
+
 kopf($klasse['name'], $wer);
 ?>
 <p><a href="<?= KURS_APP_PFAD ?>teacher.php#class-<?= $klasseId ?>">← <?= th('teacher.heading') ?></a></p>
@@ -169,7 +182,7 @@ kopf($klasse['name'], $wer);
   <div class="kacheln">
     <?php foreach ($vorlagen as $v): ?>
     <div>
-      <?= kachel($v, null, null, h(wann($v['geaendert']))) ?>
+      <?= kachel($v, vorlage_bild($klasseId, $v), null, h(wann($v['geaendert']))) ?>
       <form method="post" onsubmit="return confirm(<?= h((string) json_encode(t('class.starter_remove_confirm'), JSON_UNESCAPED_UNICODE)) ?>)">
         <?= csrf_feld() ?><input type="hidden" name="aktion" value="vorlage_weg"><input type="hidden" name="klasse" value="<?= $klasseId ?>">
         <input type="hidden" name="datei" value="<?= h($v['datei']) ?>"><button class="knopf leise gefahr"><?= th('teacher.remove') ?></button>

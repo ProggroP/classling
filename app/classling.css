@@ -398,7 +398,9 @@ a.kachel:hover { background: #fff; box-shadow: var(--shadow); }
   border-bottom: 1px solid var(--border);
 }
 
-.kachel-bild img { width: 100%; height: 100%; object-fit: contain; }
+/* Out of the flow, so a preview of any aspect ratio keeps the tile at 16:10 instead of stretching it. */
+.kachel-bild { position: relative; overflow: hidden; }
+.kachel-bild img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 
 .kachel-leer { color: var(--text-muted); font-size: 12px; }
 
