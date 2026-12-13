@@ -132,5 +132,11 @@
   "class.design_count": "Designs: {n}",
   "class.no_designs": "No designs yet.",
   "class.no_preview": "No preview yet",
-  "class.download": "Download {name}"
+  "class.download": "Download {name}",
+
+  "teacher.print_slips": "Print login slips",
+  "print.title": "Login slips",
+  "print.back": "Back",
+  "print.button": "Print",
+  "print.hint": "{n} slips, one per participant. Cut along the dashed lines."
 }

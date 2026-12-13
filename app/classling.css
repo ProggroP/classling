@@ -429,3 +429,33 @@ input[type=file] { flex: 1 1 220px; font: inherit; font-size: 14px; }
   .klasse-kopf { flex-wrap: wrap; }
   details.klasse > summary, .klasse-inhalt { padding-left: 14px; padding-right: 14px; }
 }
+
+/* Anmeldestreifen zum Ausdrucken (print.php): untereinander, zwischen ihnen gestrichelte Schnittlinien. */
+body.druck { background: #fff; }
+.druck-leiste {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  padding: 14px 20px; border-bottom: 1px solid var(--topbar-border); background: var(--bg);
+}
+.streifen-blatt { max-width: 190mm; margin: 20px auto; padding: 0 10px; }
+.streifen {
+  display: grid; grid-template-columns: 1.3fr 1fr 1.3fr; gap: 6mm; align-items: center;
+  height: 22mm; padding: 0 4mm; box-sizing: border-box;
+  border-bottom: 1px dashed #999; position: relative;
+  break-inside: avoid; page-break-inside: avoid;
+}
+.streifen:first-child { border-top: 1px dashed #999; }
+.streifen::after { content: "✂"; position: absolute; left: -2mm; bottom: -2.6mm; font-size: 11px; color: #999; background: #fff; line-height: 1; }
+.streifen-kopf { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.streifen-app { font-weight: 700; color: var(--primary-dark); font-size: 13px; }
+.streifen-adresse { font-size: 13px; color: var(--text-strong); font-weight: 600; }
+.streifen-klasse, .streifen-etikett { font-size: 10px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.streifen-feld { display: flex; flex-direction: column; min-width: 0; }
+.streifen-code { font-family: ui-monospace, Consolas, "Courier New", monospace; font-size: 22px; font-weight: 700; letter-spacing: 2px; color: var(--text-strong); }
+.streifen-name { font-size: 20px; font-weight: 700; color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  .druck-leiste { display: none; }
+  .streifen-blatt { margin: 0; padding: 0; max-width: none; }
+  .streifen-app { color: #000; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

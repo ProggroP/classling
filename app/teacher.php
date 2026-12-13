@@ -199,6 +199,7 @@ kopf(t('teacher.title'), $wer);
 
   <div class="zeile">
     <a class="knopf haupt" href="<?= KURS_APP_PFAD ?>class.php?id=<?= $kid ?>"><?= th('teacher.designs') ?></a>
+    <?php if ($tn): ?><a class="knopf" href="<?= KURS_APP_PFAD ?>print.php?id=<?= $kid ?>"><?= th('teacher.print_slips') ?></a><?php endif; ?>
     <?php foreach ([
         'aktiv'    => $k['aktiv'] ? 'teacher.pause' : 'teacher.reopen',
         'selbst'   => $k['selbst_beitreten'] ? 'teacher.forbid_self_join' : 'teacher.allow_self_join_button',

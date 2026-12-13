@@ -131,5 +131,11 @@
   "class.design_count": "{n} Entwürfe",
   "class.no_designs": "Noch keine Entwürfe.",
   "class.no_preview": "Noch kein Vorschaubild",
-  "class.download": "{name} herunterladen"
+  "class.download": "{name} herunterladen",
+
+  "teacher.print_slips": "Anmeldezettel drucken",
+  "print.title": "Anmeldezettel",
+  "print.back": "Zurück",
+  "print.button": "Drucken",
+  "print.hint": "{n} Zettel, einer pro Teilnehmer. An den gestrichelten Linien ausschneiden."
 }

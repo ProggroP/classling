@@ -60,7 +60,8 @@ if ($wer !== null) {
 
 $alsLehrer = ($_GET['als'] ?? $_POST['als'] ?? '') === 'lehrer';
 $fehler = null;
-$code = '';
+// Ein Zettel oder Link kann den Klassencode mitbringen (?code=…); er wird nur ins Feld eingetragen.
+$code = code_normalisieren((string) ($_GET['code'] ?? ''));
 $spitzname = '';
 $benutzername = '';
 
