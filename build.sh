@@ -9,8 +9,8 @@ ziel="$hier/public"
 
 if [ "${1:-}" = "--editor" ] || [ ! -f "$ziel/index.html" ]; then
     export_dir="${2:-/mnt/c/dev/layerling/apps/web/.next-export}"
-    [ -f "$export_dir/index.html" ] || { echo "Kein Export in $export_dir" >&2; exit 1; }
-    [ -f "$export_dir/store.php" ] || { echo "store.php fehlt im Export" >&2; exit 1; }
+    [ -f "$export_dir/index.html" ] || { echo "No export in $export_dir" >&2; exit 1; }
+    [ -f "$export_dir/store.php" ] || { echo "store.php missing in the export" >&2; exit 1; }
     rm -rf "$ziel"
     cp -r "$export_dir" "$ziel"
     # The original leaves the web root: called directly, it would bypass the wrapper.
@@ -19,11 +19,11 @@ if [ "${1:-}" = "--editor" ] || [ ! -f "$ziel/index.html" ]; then
     # The folder "store" next to store.php would be a second, unprotected storage: remove it.
     rm -rf "$ziel/store"
     git -C /mnt/c/dev/layerling log -1 --format='layerling %h %ci' > "$hier/vendor/LAYERLING_VERSION.txt" 2>/dev/null || true
-    echo "layerling eingebaut: $(cat "$hier/vendor/LAYERLING_VERSION.txt" 2>/dev/null)"
+    echo "layerling built in: $(cat "$hier/vendor/LAYERLING_VERSION.txt" 2>/dev/null)"
 fi
 # Remove leftovers of older versions.
 rm -f "$ziel/store-layerling.php" "$ziel/LAYERLING_VERSION.txt"
-[ -f "$hier/vendor/layerling-store.php" ] || { echo "vendor/layerling-store.php fehlt: ./build.sh --editor" >&2; exit 1; }
+[ -f "$hier/vendor/layerling-store.php" ] || { echo "vendor/layerling-store.php missing: run ./build.sh --editor" >&2; exit 1; }
 
 cp "$hier/app/store.php" "$ziel/store.php"
 cp "$hier/server/public.htaccess" "$ziel/.htaccess"
@@ -47,4 +47,4 @@ php "$hier/tools/i18n-check.php" | tail -1
 for f in "$ziel/store.php" "$ziel"/class/*.php "$hier"/lib/*.php; do
     php -l "$f" > /dev/null || exit 1
 done
-echo "App eingebaut, PHP-Syntax in Ordnung."
+echo "App built, PHP syntax OK."

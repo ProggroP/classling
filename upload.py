@@ -39,7 +39,7 @@ def lokale_dateien(mit_check: bool) -> dict:
     for ordner in ORDNER:
         basis = os.path.join(HIER, ordner)
         if not os.path.isdir(basis):
-            sys.exit(f"{ordner}/ fehlt. Erst ./build.sh ausführen.")
+            sys.exit(f"{ordner}/ is missing. Run ./build.sh first.")
         for wurzel, _, namen in os.walk(basis):
             for name in namen:
                 voll = os.path.join(wurzel, name)
@@ -108,24 +108,24 @@ def main() -> None:
 
     ini = configparser.ConfigParser()
     if not ini.read(os.path.join(HIER, "upload.ini")):
-        sys.exit("upload.ini fehlt (siehe Kopf dieser Datei).")
+        sys.exit("upload.ini is missing (see the top of this file).")
     host = ini["ftp"]["host"]
     benutzer = ini["ftp"]["benutzer"]
     ziel = ini["ftp"].get("ziel", "/public_html/kurs").rstrip("/")
-    passwort = os.environ.get("KURS_FTP_PASSWORT") or getpass.getpass(f"FTP-Passwort für {benutzer}@{host}: ")
+    passwort = os.environ.get("KURS_FTP_PASSWORT") or getpass.getpass(f"FTP password for {benutzer}@{host}: ")
 
     lokal = lokale_dateien(mit_check)
     ftp = ftplib.FTP_TLS(host, timeout=60)
     ftp.login(benutzer, passwort)
     ftp.prot_p()
     ftp.set_pasv(True)
-    print(f"Verbunden mit {host}, Ziel {ziel}. Vergleiche …")
+    print(f"Connected to {host}, target {ziel}. Comparing …")
     fern = entfernte_dateien(ftp, ziel)
 
     neu = [p for p, werte in sorted(lokal.items()) if muss_hoch(werte, fern.get(p))]
     weg = [p for p in sorted(fern) if p not in lokal] if loeschen else []
-    print(f"{len(lokal)} Dateien hier, {len(fern)} auf dem Server: {len(neu)} zu übertragen"
-          + (f", {len(weg)} zu löschen" if loeschen else ""))
+    print(f"{len(lokal)} files here, {len(fern)} on the server: {len(neu)} to send"
+          + (f", {len(weg)} to delete" if loeschen else ""))
     if probe:
         for p in neu[:50]:
             print("  +", p)
@@ -144,9 +144,9 @@ def main() -> None:
             print(f"  {i}/{len(neu)}")
     for rel in weg:
         ftp.delete(posixpath.join(ziel, rel))
-        print("  gelöscht", rel)
+        print("  deleted", rel)
     ftp.quit()
-    print("Fertig.")
+    print("Done.")
 
 
 if __name__ == "__main__":

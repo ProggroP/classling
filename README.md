@@ -90,8 +90,8 @@ Behind Cloudflare or another proxy, classling uses `CF-Connecting-IP` only for r
 that really come from Cloudflare's networks (`lib/db.php`), so the login lock counts
 the real visitors.
 
-The helper scripts (`build.sh`, `upload.py`, `remote-check.sh`) still talk German on
-the command line; their options are described at the top of each file.
+The options of the helper scripts (`build.sh`, `upload.py`, `remote-check.sh`) are
+described at the top of each file.
 
 ## Updating
 
