@@ -1,5 +1,5 @@
 <?php
-// Brücke zu layerling: setzt im Browser "neue Entwürfe auf dem Server" und öffnet die Startseite.
+// Brücke zu layerling: setzt im Browser "neue Entwürfe auf dem Server" und die Sprache, öffnet die Startseite.
 // Der statische Export fragt den Server nicht nach Vorgaben, deshalb dieser Weg über localStorage.
 declare(strict_types=1);
 
@@ -9,18 +9,28 @@ if (angemeldet() === null) {
     umleiten('');
 }
 
+// Sprache an layerling weitergeben, sofern layerling sie kennt.
+$fuerLayerling = in_array(sprache(), LAYERLING_SPRACHEN, true) ? sprache() : null;
+
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store');
 ?><!DOCTYPE html>
-<html lang="de">
-<head><meta charset="utf-8"><title>layerling wird geöffnet …</title><link rel="stylesheet" href="<?= h(css_adresse()) ?>"></head>
+<html lang="<?= h(sprache()) ?>">
+<head><meta charset="utf-8"><title><?= th('open.title') ?></title><link rel="stylesheet" href="<?= h(css_adresse()) ?>"></head>
 <body>
-<main class="seite schmal"><p>layerling wird geöffnet …</p><p><a href="/">Weiter</a></p></main>
+<main class="seite schmal"><p><?= th('open.title') ?></p><p><a href="/"><?= th('open.continue') ?></a></p></main>
 <script>
 try {
   localStorage.setItem("layerling.newDesignsOnServer", "1");
   // Kein „Als App installieren“: die App startet ohne Anmeldung und bliebe auf Kursrechnern zurück.
   localStorage.setItem("layerling.installHintDismissed", "1");
+  // Sprache nur setzen, wenn sie sich bei uns geändert hat oder layerling noch keine hat (nach dem Abmelden):
+  // wer in layerling selbst eine andere Sprache wählt, behält sie.
+  var sprache = <?= json_encode($fuerLayerling) ?>;
+  if (sprache && (!localStorage.getItem("layerling.language") || localStorage.getItem("kurs.layerlingLanguage") !== sprache)) {
+    localStorage.setItem("layerling.language", sprache);
+    localStorage.setItem("kurs.layerlingLanguage", sprache);
+  }
 } catch (e) {}
 location.replace("/");
 </script>

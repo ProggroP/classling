@@ -15,8 +15,9 @@ function kopf(string $titel, ?array $wer = null, string $klasse = ''): void
     header('X-Frame-Options: DENY');
     header('Referrer-Policy: same-origin');
     $basis = KURS_APP_PFAD;
+    $rtl = in_array(sprache(), ['ar', 'he', 'fa'], true);
     ?><!DOCTYPE html>
-<html lang="de">
+<html lang="<?= h(sprache()) ?>"<?= $rtl ? ' dir="rtl"' : '' ?>>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -29,13 +30,13 @@ function kopf(string $titel, ?array $wer = null, string $klasse = ''): void
     <span class="brand-mark" aria-hidden="true">✎</span>
     <span>
       <span class="brand-name"><?= KURS_NAME ?></span>
-      <span class="brand-tagline">3D-Modellieren im Kurs, mit layerling</span>
+      <span class="brand-tagline"><?= th('brand.tagline') ?></span>
     </span>
   </a>
   <?php if ($wer !== null): ?>
   <div class="topbar-actions">
     <span><?= h($wer['anzeige']) ?><?= isset($wer['klasse']) ? ' · ' . h($wer['klasse']) : '' ?></span>
-    <form method="post" action="<?= $basis ?>abmelden.php"><?= csrf_feld() ?><button class="knopf">Abmelden</button></form>
+    <form method="post" action="<?= $basis ?>abmelden.php"><?= csrf_feld() ?><button class="knopf"><?= th('nav.logout') ?></button></form>
   </div>
   <?php endif; ?>
 </header>
@@ -50,11 +51,34 @@ function kopf(string $titel, ?array $wer = null, string $klasse = ''): void
 function fuss(): void
 {
     ?>
-<p class="fuss">Modelliert wird mit <a href="https://github.com/henmedia/layerling">layerling</a> (AGPL-3.0, Quellcode auf GitHub).</p>
+<footer class="fuss">
+  <?= sprachwahl() ?>
+  <p><?= str_replace('{layerling}', '<a href="https://github.com/henmedia/layerling">layerling</a>', th('footer.credit')) ?></p>
+</footer>
 </main>
 </body>
 </html>
 <?php
+}
+
+/** Auswahlfeld für die Sprache; schickt ?lang=xx an die aktuelle Seite, ihre übrigen Parameter bleiben. */
+function sprachwahl(): string
+{
+    $liste = sprachen();
+    if (count($liste) < 2) {
+        return '';
+    }
+    $html = '<form method="get" class="sprachwahl"><label for="lang">' . th('footer.language') . '</label> ';
+    foreach ($_GET as $name => $wert) {
+        if ($name !== 'lang' && is_string($wert)) {
+            $html .= '<input type="hidden" name="' . h((string) $name) . '" value="' . h($wert) . '">';
+        }
+    }
+    $html .= '<select id="lang" name="lang" onchange="this.form.submit()">';
+    foreach ($liste as $code => $name) {
+        $html .= '<option value="' . h($code) . '"' . ($code === sprache() ? ' selected' : '') . ' lang="' . h($code) . '">' . h($name) . '</option>';
+    }
+    return $html . '</select> <noscript><button class="knopf">OK</button></noscript></form>';
 }
 
 /** Adresse der kurs.css mit Version, damit Browser und Cloudflare nach einem Upload die neue Datei holen. */

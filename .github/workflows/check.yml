@@ -1,0 +1,16 @@
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax
+        run: for f in app/*.php lib/*.php tools/*.php; do php -l "$f" > /dev/null || exit 1; done
+      - name: Translations
+        run: php tools/i18n-check.php

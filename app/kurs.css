@@ -346,6 +346,26 @@ td form { display: inline; margin: 0; }
   font-size: 13px;
   text-align: center;
 }
+.fuss p { margin: 8px 0 0; }
+select.schmal { flex: 0 1 auto; width: auto; }
+.sprachwahl { display: inline-flex; align-items: center; gap: 8px; }
+.sprachwahl label { display: inline; margin: 0; color: var(--text-muted); font-weight: normal; }
+.sprachwahl select { flex: none; padding: 4px 8px; font-size: 13px; }
+
+/* Aktionen je Teilnehmer: Umbenennen klappt ein kleines Formular auf */
+td.aktionen { text-align: right; white-space: nowrap; }
+td.aktionen > * { vertical-align: middle; }
+details.umbenennen { display: inline-block; text-align: left; }
+details.umbenennen > summary { list-style: none; display: inline-block; }
+details.umbenennen > summary::-webkit-details-marker { display: none; }
+details.umbenennen[open] > summary { color: var(--text-strong); }
+details.umbenennen form { display: flex; margin: 6px 0 2px; gap: 6px; }
+details.umbenennen input { width: 12em; padding: 6px 8px; }
+
+/* Aufklappbarer Bereich, z. B. „Spitznamen ändern“ */
+details.aufklapper { margin-top: 16px; }
+details.aufklapper > summary { cursor: pointer; color: var(--text-strong); font-weight: 600; }
+details.aufklapper[open] > summary { margin-bottom: 8px; }
 
 /* Entwurfs-Kacheln wie auf der layerling-Startseite */
 .kacheln {

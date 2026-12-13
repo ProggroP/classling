@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lädt die Kurswerkstatt per FTPS auf das Hetzner-Webhosting.
 
-Spiegelt public/, lib/ und vendor/ nach <ziel>/ (Standard: /public_html/kurs).
+Spiegelt public/, lib/, vendor/ und lang/ nach <ziel>/ (Standard: /public_html/kurs).
 daten/ wird nie hochgeladen: dort entstehen auf dem Server Datenbank, Sitzungen
 und Entwürfe. Übertragen wird nur, was neu ist oder eine andere Größe hat.
 
@@ -26,7 +26,7 @@ import posixpath
 import sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-ORDNER = ["public", "lib", "vendor"]
+ORDNER = ["public", "lib", "vendor", "lang"]
 
 
 def lokale_dateien(mit_check: bool) -> dict:

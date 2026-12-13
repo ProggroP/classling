@@ -16,9 +16,8 @@ $erlaubt = defined('KURS_EINRICHT_SCHLUESSEL') && KURS_EINRICHT_SCHLUESSEL !== '
     : in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
 if (!$erlaubt) {
     http_response_code(403);
-    kopf('Einrichten', null, 'schmal');
-    echo '<h1>Noch nicht eingerichtet</h1><div class="hinweis">Die Kurswerkstatt wird gerade eingerichtet. '
-        . 'Bitte später noch einmal versuchen.</div>';
+    kopf(t('setup.title'), null, 'schmal');
+    echo '<h1>' . th('setup.locked_heading') . '</h1><div class="hinweis">' . th('setup.locked_text') . '</div>';
     fuss();
     exit;
 }
@@ -34,41 +33,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $passwort = (string) ($_POST['passwort'] ?? '');
     $wiederholung = (string) ($_POST['wiederholung'] ?? '');
     if ($name === '' || zeichen($name) > 60) {
-        $fehler = 'Bitte einen Namen angeben (bis 60 Zeichen).';
+        $fehler = t('setup.name_invalid');
     } elseif (!preg_match('/^[a-zA-Z0-9._-]{3,30}$/', $benutzername)) {
-        $fehler = 'Der Benutzername braucht 3 bis 30 Zeichen: Buchstaben ohne Umlaute, Ziffern, Punkt, Bindestrich, Unterstrich.';
+        $fehler = t('setup.username_invalid');
     } elseif (zeichen($passwort) < 10) {
-        $fehler = 'Das Passwort braucht mindestens 10 Zeichen.';
+        $fehler = t('setup.password_short');
     } elseif ($passwort !== $wiederholung) {
-        $fehler = 'Die beiden Passwörter stimmen nicht überein.';
+        $fehler = t('setup.password_mismatch');
     } else {
         db()->prepare('INSERT INTO lehrer (name, benutzername, kennung, passwort_hash) VALUES (?, ?, ?, ?)')
             ->execute([$name, $benutzername, 'lehrer-' . kennung_teil($benutzername), password_hash($passwort, PASSWORD_DEFAULT)]);
         anmelden('lehrer', (int) db()->lastInsertId());
-        meldung('Willkommen! Lege jetzt deine erste Klasse an.');
+        meldung(t('setup.welcome'));
         umleiten('lehrer.php');
     }
 }
 
-kopf('Einrichten', null, 'schmal');
+kopf(t('setup.title'), null, 'schmal');
 ?>
-<h1>Kurswerkstatt einrichten</h1>
-<p>Noch gibt es keine Kursleitung. Lege hier dein Konto an.</p>
+<h1><?= th('setup.heading') ?></h1>
+<p><?= th('setup.intro') ?></p>
 <?php if ($fehler !== null): ?>
 <div class="hinweis fehler"><?= h($fehler) ?></div>
 <?php endif; ?>
 <form method="post" class="karte">
   <?= csrf_feld() ?>
   <input type="hidden" name="schluessel" value="<?= h($schluessel) ?>">
-  <label for="name">Name (wird angezeigt)</label>
+  <label for="name"><?= th('setup.name') ?></label>
   <input type="text" id="name" name="name" value="<?= h($name) ?>" maxlength="60" required autofocus>
-  <label for="benutzername">Benutzername</label>
+  <label for="benutzername"><?= th('login.username') ?></label>
   <input type="text" id="benutzername" name="benutzername" value="<?= h($benutzername) ?>" maxlength="30" autocomplete="username" required>
-  <label for="passwort">Passwort (mindestens 10 Zeichen)</label>
+  <label for="passwort"><?= th('setup.password') ?></label>
   <input type="password" id="passwort" name="passwort" autocomplete="new-password" required>
-  <label for="wiederholung">Passwort wiederholen</label>
+  <label for="wiederholung"><?= th('setup.password_repeat') ?></label>
   <input type="password" id="wiederholung" name="wiederholung" autocomplete="new-password" required>
-  <button class="knopf haupt gross">Konto anlegen</button>
+  <button class="knopf haupt gross"><?= th('setup.button') ?></button>
 </form>
 <?php
 fuss();

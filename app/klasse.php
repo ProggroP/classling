@@ -12,7 +12,7 @@ $stmt->execute([(int) ($_GET['id'] ?? $_POST['klasse'] ?? 0), $wer['id']]);
 $klasse = $stmt->fetch();
 if (!$klasse) {
     http_response_code(404);
-    exit('Diese Klasse gibt es nicht.');
+    exit(t('error.no_class'));
 }
 $klasseId = (int) $klasse['id'];
 $selbst = 'klasse.php?id=' . $klasseId;
@@ -35,7 +35,7 @@ function sicherer_dateiname(string $name): string
     $stamm = preg_replace('/[<>:"\/\\\\|?*\x00-\x1f]/', '_', $stamm) ?? '';
     $stamm = trim(preg_replace('/\s+/', ' ', $stamm) ?? '');
     $stamm = ltrim($stamm, '.');
-    return ($stamm === '' ? 'Startentwurf' : substr($stamm, 0, 115)) . '.lyl';
+    return ($stamm === '' ? 'starter' : substr($stamm, 0, 115)) . '.lyl';
 }
 
 /** Legt eine Datei als Startentwurf ab und gibt sie allen Teilnehmenden. Meldungstext. */
@@ -62,11 +62,11 @@ function verteilen(int $klasseId, string $quelle, string $name): string
             $hatten++;
         }
     }
-    $text = '„' . preg_replace('/\.lyl$/i', '', $name) . "“ an {$neu} Teilnehmende verteilt.";
+    $text = t('class.distributed', ['name' => preg_replace('/\.lyl$/i', '', $name), 'n' => $neu]);
     if ($hatten > 0) {
-        $text .= " {$hatten} hatten schon einen Entwurf mit diesem Namen, der bleibt unverändert.";
+        $text .= ' ' . t('class.distributed_kept', ['n' => $hatten]);
     }
-    return $text . ' Wer später dazukommt, bekommt ihn auch.';
+    return $text . ' ' . t('class.distributed_later');
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
         if ($treffer === null) {
-            $fehler = 'Diesen Entwurf gibt es in deinem Ordner nicht.';
+            $fehler = t('class.not_in_folder');
         } else {
             $quelle = benutzer_ordner($wer['kennung']) . ($treffer['unterordner'] !== '' ? DIRECTORY_SEPARATOR . $treffer['unterordner'] : '')
                 . DIRECTORY_SEPARATOR . $treffer['datei'];
@@ -92,9 +92,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($aktion === 'hochladen') {
         $datei = $_FILES['datei'] ?? null;
         if (!is_array($datei) || ($datei['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
-            $fehler = 'Die Datei kam nicht an. Ist sie größer als ' . ini_get('upload_max_filesize') . '?';
+            $fehler = t('class.upload_failed', ['max' => ini_get('upload_max_filesize')]);
         } elseif (!preg_match('/\.lyl$/i', (string) $datei['name']) || !sieht_aus_wie_lyl((string) $datei['tmp_name'])) {
-            $fehler = 'Das ist kein layerling-Entwurf (.lyl).';
+            $fehler = t('class.not_lyl');
         } else {
             $name = sicherer_dateiname((string) $datei['name']);
             $zwischen = vorlagen_ordner($klasseId) . DIRECTORY_SEPARATOR . '.upload';
@@ -116,7 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             foreach (glob(vorlagen_ordner($klasseId) . DIRECTORY_SEPARATOR . KURS_VORSCHAU_ORDNER . DIRECTORY_SEPARATOR . glob_escape($name) . '.*') ?: [] as $alt) {
                 unlink($alt);
             }
-            meldung('Startentwurf entfernt. Wer ihn schon hat, behält seine Kopie.');
+            meldung(t('class.starter_removed'));
         }
         umleiten($selbst);
     } elseif ($aktion === 'nachreichen') {
@@ -124,11 +124,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         foreach (kennungen($klasseId) as $kennung) {
             $n += vorlagen_geben($klasseId, $kennung);
         }
-        meldung($n > 0 ? "{$n} fehlende Startentwürfe nachgereicht." : 'Alle haben schon alle Startentwürfe.');
+        meldung($n > 0 ? t('class.resent', ['n' => $n]) : t('class.resent_none'));
         umleiten($selbst);
     } else {
         http_response_code(400);
-        exit('Unbekannte Aktion.');
+        exit(t('error.unknown_action'));
     }
 }
 
@@ -143,83 +143,76 @@ function kachel(array $e, ?string $bild, ?string $link, string $unten): string
     $titel = h($e['name']);
     $bildHtml = $bild !== null
         ? '<img src="' . h($bild) . '" alt="" loading="lazy">'
-        : '<span class="kachel-leer">Noch kein Vorschaubild</span>';
+        : '<span class="kachel-leer">' . th('class.no_preview') . '</span>';
     $innen = '<span class="kachel-bild">' . $bildHtml . '</span><span class="kachel-name">' . $titel . '</span>'
         . '<span class="kachel-info">' . $unten . '</span>';
     return $link !== null
-        ? '<a class="kachel" href="' . h($link) . '" title="' . $titel . ' herunterladen">' . $innen . '</a>'
+        ? '<a class="kachel" href="' . h($link) . '" title="' . h(t('class.download', ['name' => $e['name']])) . '">' . $innen . '</a>'
         : '<div class="kachel">' . $innen . '</div>';
-}
-
-function wann(int $zeit): string
-{
-    $heute = date('Y-m-d');
-    return date('Y-m-d', $zeit) === $heute ? 'heute ' . date('H:i', $zeit) : date('d.m.Y H:i', $zeit);
 }
 
 kopf($klasse['name'], $wer);
 ?>
-<p><a href="<?= KURS_APP_PFAD ?>lehrer.php#klasse-<?= $klasseId ?>">← Meine Klassen</a></p>
+<p><a href="<?= KURS_APP_PFAD ?>lehrer.php#klasse-<?= $klasseId ?>">← <?= th('teacher.heading') ?></a></p>
 <div class="klasse-kopf">
-  <h1><?= h($klasse['name']) ?><?= $klasse['aktiv'] ? '' : ' (ruht)' ?></h1>
-  <span class="code-anzeige" title="Klassencode"><?= h($klasse['code']) ?></span>
+  <h1><?= h($klasse['name']) ?><?= $klasse['aktiv'] ? '' : ' ' . h(t('teacher.paused_suffix')) ?></h1>
+  <span class="code-anzeige" title="<?= h(t('login.class_code')) ?>"><?= h($klasse['code']) ?></span>
 </div>
 <?php if ($fehler !== null): ?>
 <div class="hinweis fehler"><?= h($fehler) ?></div>
 <?php endif; ?>
 
-<h2>Startentwürfe</h2>
+<h2><?= th('class.starters') ?></h2>
 <section class="karte">
-  <p class="gedaempft">Ein Startentwurf landet bei allen Teilnehmenden im eigenen Ordner, auch bei denen, die später dazukommen.
-    Wer schon einen Entwurf mit gleichem Namen hat, behält seinen.</p>
+  <p class="gedaempft"><?= th('class.starters_intro') ?></p>
   <?php if ($vorlagen): ?>
   <div class="kacheln">
     <?php foreach ($vorlagen as $v): ?>
     <div>
       <?= kachel($v, null, null, h(wann($v['geaendert']))) ?>
-      <form method="post" onsubmit="return confirm('Startentwurf entfernen? Wer ihn schon hat, behält seine Kopie.')">
+      <form method="post" onsubmit="return confirm(<?= h((string) json_encode(t('class.starter_remove_confirm'), JSON_UNESCAPED_UNICODE)) ?>)">
         <?= csrf_feld() ?><input type="hidden" name="aktion" value="vorlage_weg"><input type="hidden" name="klasse" value="<?= $klasseId ?>">
-        <input type="hidden" name="datei" value="<?= h($v['datei']) ?>"><button class="knopf leise gefahr">Entfernen</button>
+        <input type="hidden" name="datei" value="<?= h($v['datei']) ?>"><button class="knopf leise gefahr"><?= th('teacher.remove') ?></button>
       </form>
     </div>
     <?php endforeach; ?>
   </div>
   <form method="post" class="zeile" style="margin-top: 8px">
     <?= csrf_feld() ?><input type="hidden" name="aktion" value="nachreichen"><input type="hidden" name="klasse" value="<?= $klasseId ?>">
-    <button class="knopf">Fehlende nachreichen</button>
-    <span class="gedaempft">falls jemand einen Startentwurf gelöscht hat und ihn neu braucht</span>
+    <button class="knopf"><?= th('class.resend') ?></button>
+    <span class="gedaempft"><?= th('class.resend_hint') ?></span>
   </form>
   <?php endif; ?>
 
   <form method="post" class="zeile" style="margin-top: 16px">
     <?= csrf_feld() ?><input type="hidden" name="aktion" value="aus_ordner"><input type="hidden" name="klasse" value="<?= $klasseId ?>">
-    <label for="entwurf" style="margin: 0">Aus meinem Ordner:</label>
+    <label for="entwurf" style="margin: 0"><?= th('class.from_folder') ?></label>
     <select id="entwurf" name="entwurf" required <?= $eigene ? '' : 'disabled' ?>>
-      <?php if (!$eigene): ?><option>In deinem Server-Ordner liegt noch kein Entwurf</option><?php endif; ?>
+      <?php if (!$eigene): ?><option><?= th('class.folder_empty') ?></option><?php endif; ?>
       <?php foreach ($eigene as $e): $wert = ltrim($e['unterordner'] . '/' . $e['datei'], '/'); ?>
       <option value="<?= h($wert) ?>"><?= h(($e['unterordner'] !== '' ? $e['unterordner'] . ' / ' : '') . $e['name']) ?> (<?= h(wann($e['geaendert'])) ?>)</option>
       <?php endforeach; ?>
     </select>
-    <button class="knopf haupt" <?= $eigene ? '' : 'disabled' ?>>An alle verteilen</button>
+    <button class="knopf haupt" <?= $eigene ? '' : 'disabled' ?>><?= th('class.distribute') ?></button>
   </form>
   <form method="post" enctype="multipart/form-data" class="zeile" style="margin-top: 10px">
     <?= csrf_feld() ?><input type="hidden" name="aktion" value="hochladen"><input type="hidden" name="klasse" value="<?= $klasseId ?>">
-    <label for="datei" style="margin: 0">Oder Datei hochladen:</label>
+    <label for="datei" style="margin: 0"><?= th('class.or_upload') ?></label>
     <input type="file" id="datei" name="datei" accept=".lyl" required>
-    <button class="knopf">Hochladen und verteilen</button>
+    <button class="knopf"><?= th('class.upload') ?></button>
   </form>
 </section>
 
-<h2>Entwürfe der Teilnehmenden</h2>
-<p class="gedaempft">Ein Klick lädt den Entwurf als .lyl herunter. In layerling findest du alle unter „Server“ › „Schüler“, nur zum Lesen.</p>
+<h2><?= th('class.participant_designs') ?></h2>
+<p class="gedaempft"><?= th('class.participant_designs_intro') ?></p>
 <?php if (!$teilnehmer): ?>
-<p class="gedaempft">Noch niemand in dieser Klasse.</p>
+<p class="gedaempft"><?= th('class.nobody') ?></p>
 <?php endif; ?>
 <?php foreach ($teilnehmer as $t): $liste = entwuerfe_in(benutzer_ordner($t['kennung'])); ?>
 <section class="karte">
   <div class="klasse-kopf">
     <h2 style="margin: 0"><?= h($t['spitzname']) ?></h2>
-    <span class="gedaempft"><?= count($liste) ?> Entwürfe · zuletzt angemeldet <?= $t['zuletzt'] ? h(wann((int) strtotime($t['zuletzt'] . ' UTC'))) : 'noch nie' ?></span>
+    <span class="gedaempft"><?= th('class.design_count', ['n' => count($liste)]) ?> · <?= th('teacher.last_login') ?>: <?= $t['zuletzt'] ? h(wann((int) strtotime($t['zuletzt'] . ' UTC'))) : th('teacher.never') ?></span>
   </div>
   <?php if ($liste): ?>
   <div class="kacheln">
@@ -229,7 +222,7 @@ kopf($klasse['name'], $wer);
     <?php endforeach; ?>
   </div>
   <?php else: ?>
-  <p class="gedaempft">Noch keine Entwürfe.</p>
+  <p class="gedaempft"><?= th('class.no_designs') ?></p>
   <?php endif; ?>
 </section>
 <?php endforeach; ?>

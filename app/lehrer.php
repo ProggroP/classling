@@ -1,11 +1,12 @@
 <?php
-// Kursleitung: Klassen anlegen, Codes verwalten, Teilnehmende eintragen.
+// Kursleitung: Klassen anlegen, Codes verwalten, Teilnehmende eintragen und umbenennen.
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
 
 $wer = lehrer_pflicht();
 $fehler = null;
+$fehlerKlasse = null;
 
 /** Klasse der angemeldeten Lehrkraft oder Abbruch. */
 function eigene_klasse(int $lehrerId, int $klasseId): array
@@ -15,9 +16,15 @@ function eigene_klasse(int $lehrerId, int $klasseId): array
     $k = $stmt->fetch();
     if (!$k) {
         http_response_code(404);
-        exit('Diese Klasse gibt es nicht.');
+        exit(t('error.no_class'));
     }
     return $k;
+}
+
+/** Bestätigungsfrage für onsubmit, sicher als JavaScript-Text im HTML-Attribut. */
+function rueckfrage(string $text): string
+{
+    return 'return confirm(' . h((string) json_encode($text, JSON_UNESCAPED_UNICODE)) . ')';
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -29,13 +36,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'klasse_neu':
             $name = trim((string) ($_POST['name'] ?? ''));
             if ($name === '' || zeichen($name) > 60) {
-                $fehler = 'Bitte einen Klassennamen angeben (bis 60 Zeichen).';
+                $fehler = t('teacher.class_name_invalid');
                 break;
             }
             $code = neuer_klassencode();
-            db()->prepare('INSERT INTO klasse (lehrer_id, name, code, selbst_beitreten) VALUES (?, ?, ?, ?)')
-                ->execute([$wer['id'], $name, $code, isset($_POST['selbst']) ? 1 : 0]);
-            meldung("Klasse „{$name}“ angelegt, Code {$code}.");
+            db()->prepare('INSERT INTO klasse (lehrer_id, name, code, selbst_beitreten, sprache) VALUES (?, ?, ?, ?, ?)')
+                ->execute([$wer['id'], $name, $code, isset($_POST['selbst']) ? 1 : 0, sprache()]);
+            meldung(t('teacher.class_created', ['name' => $name, 'code' => $code]));
             umleiten('lehrer.php#klasse-' . db()->lastInsertId());
 
         case 'teilnehmer_neu':
@@ -44,19 +51,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $neu = [];
             $probleme = [];
             foreach ($namen as $roh) {
-                $spitzname = trim(preg_replace('/\s+/u', ' ', $roh) ?? '');
+                $spitzname = spitzname_bereinigen($roh);
                 if ($spitzname === '') {
                     continue;
                 }
                 $problem = spitzname_problem($spitzname);
                 if ($problem !== null) {
-                    $probleme[] = "„{$spitzname}“: {$problem}";
+                    $probleme[] = t('teacher.name_problem', ['name' => $spitzname, 'problem' => $problem]);
                     continue;
                 }
                 $stmt = db()->prepare('SELECT 1 FROM teilnehmer WHERE klasse_id = ? AND spitzname = ? COLLATE NOCASE');
                 $stmt->execute([$k['id'], $spitzname]);
                 if ($stmt->fetchColumn()) {
-                    $probleme[] = "„{$spitzname}“ gibt es in dieser Klasse schon.";
+                    $probleme[] = t('nickname.taken', ['name' => $spitzname]);
                     continue;
                 }
                 teilnehmer_anlegen((int) $k['id'], $k['code'], $spitzname);
@@ -65,11 +72,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($probleme) {
                 $fehler = implode(' ', $probleme);
                 if ($neu) {
-                    $fehler = 'Eingetragen: ' . implode(', ', $neu) . '. Nicht eingetragen: ' . $fehler;
+                    $fehler = t('teacher.added_partly', ['names' => implode(', ', $neu), 'problems' => $fehler]);
                 }
+                $fehlerKlasse = (int) $k['id'];
                 break;
             }
-            meldung($neu ? count($neu) . ' eingetragen: ' . implode(', ', $neu) . '.' : 'Keine Namen angegeben.');
+            meldung($neu ? t('teacher.added', ['names' => implode(', ', $neu)]) : t('teacher.added_none'));
+            umleiten('lehrer.php#klasse-' . $k['id']);
+
+        case 'teilnehmer_umbenennen':
+            $k = eigene_klasse($wer['id'], $klasseId);
+            $stmt = db()->prepare('SELECT spitzname FROM teilnehmer WHERE id = ? AND klasse_id = ?');
+            $stmt->execute([(int) ($_POST['teilnehmer'] ?? 0), $k['id']]);
+            $alt = $stmt->fetchColumn();
+            if ($alt === false) {
+                umleiten('lehrer.php#klasse-' . $k['id']);
+            }
+            $neuName = spitzname_bereinigen((string) ($_POST['spitzname'] ?? ''));
+            $fehler = $neuName === $alt ? null : spitzname_aendern((int) $_POST['teilnehmer'], (int) $k['id'], $neuName);
+            if ($fehler !== null) {
+                $fehlerKlasse = (int) $k['id'];
+                break;
+            }
+            if ($neuName !== $alt) {
+                meldung(t('teacher.renamed', ['old' => $alt, 'new' => $neuName]));
+            }
             umleiten('lehrer.php#klasse-' . $k['id']);
 
         case 'teilnehmer_weg':
@@ -80,14 +107,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($spitzname !== false) {
                 db()->prepare('DELETE FROM teilnehmer WHERE id = ? AND klasse_id = ?')
                     ->execute([(int) $_POST['teilnehmer'], $k['id']]);
-                meldung("„{$spitzname}“ entfernt. Die Entwürfe bleiben auf dem Server.");
+                meldung(t('teacher.removed', ['name' => $spitzname]));
             }
             umleiten('lehrer.php#klasse-' . $k['id']);
 
         case 'aktiv':
             $k = eigene_klasse($wer['id'], $klasseId);
             db()->prepare('UPDATE klasse SET aktiv = 1 - aktiv WHERE id = ?')->execute([$k['id']]);
-            meldung($k['aktiv'] ? "„{$k['name']}“ ruht: niemand aus der Klasse kann sich anmelden." : "„{$k['name']}“ ist wieder offen.");
+            meldung(t($k['aktiv'] ? 'teacher.paused' : 'teacher.reopened', ['name' => $k['name']]));
             umleiten('lehrer.php#klasse-' . $k['id']);
 
         case 'selbst':
@@ -95,22 +122,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             db()->prepare('UPDATE klasse SET selbst_beitreten = 1 - selbst_beitreten WHERE id = ?')->execute([$k['id']]);
             umleiten('lehrer.php#klasse-' . $k['id']);
 
+        case 'sprache':
+            $k = eigene_klasse($wer['id'], $klasseId);
+            $code = (string) ($_POST['sprache'] ?? '');
+            if (isset(sprachen()[$code])) {
+                db()->prepare('UPDATE klasse SET sprache = ? WHERE id = ?')->execute([$code, $k['id']]);
+                meldung(t('teacher.language_set', ['name' => $k['name'], 'language' => sprachen()[$code]]));
+            }
+            umleiten('lehrer.php#klasse-' . $k['id']);
+
         case 'code_neu':
             $k = eigene_klasse($wer['id'], $klasseId);
             $code = neuer_klassencode();
             db()->prepare('UPDATE klasse SET code = ? WHERE id = ?')->execute([$code, $k['id']]);
-            meldung("Neuer Code für „{$k['name']}“: {$code}. Der alte gilt nicht mehr.");
+            meldung(t('teacher.new_code', ['name' => $k['name'], 'code' => $code]));
             umleiten('lehrer.php#klasse-' . $k['id']);
 
         case 'klasse_weg':
             $k = eigene_klasse($wer['id'], $klasseId);
             db()->prepare('DELETE FROM klasse WHERE id = ?')->execute([$k['id']]);
-            meldung("Klasse „{$k['name']}“ gelöscht. Die Entwürfe der Teilnehmenden bleiben auf dem Server.");
+            meldung(t('teacher.class_deleted', ['name' => $k['name']]));
             umleiten('lehrer.php');
 
         default:
             http_response_code(400);
-            exit('Unbekannte Aktion.');
+            exit(t('error.unknown_action'));
     }
 }
 
@@ -124,73 +160,98 @@ foreach ($klassen as $k) {
     $teilnehmerJeKlasse[$k['id']] = $stmt->fetchAll();
 }
 
-kopf('Kursleitung', $wer);
+kopf(t('teacher.title'), $wer);
 ?>
 <div class="zeile" style="justify-content: space-between">
-  <h1>Meine Klassen</h1>
-  <a class="knopf haupt" href="<?= KURS_APP_PFAD ?>weiter.php">layerling öffnen</a>
+  <h1><?= th('teacher.heading') ?></h1>
+  <a class="knopf haupt" href="<?= KURS_APP_PFAD ?>weiter.php"><?= th('nav.open_layerling') ?></a>
 </div>
-<p class="gedaempft">In layerling findest du im Tab „Server“ den Ordner „Schüler“ mit allen Entwürfen, nur zum Lesen.</p>
-<?php if ($fehler !== null): ?>
+<p class="gedaempft"><?= th('teacher.students_folder_hint') ?></p>
+<?php if ($fehler !== null && $fehlerKlasse === null): ?>
 <div class="hinweis fehler"><?= h($fehler) ?></div>
 <?php endif; ?>
 
 <form method="post" class="karte">
   <?= csrf_feld() ?>
   <input type="hidden" name="aktion" value="klasse_neu">
-  <label for="name">Neue Klasse</label>
+  <label for="name"><?= th('teacher.new_class') ?></label>
   <div class="zeile">
-    <input type="text" id="name" name="name" maxlength="60" placeholder="z. B. VHS 3D-Druck Herbst 2026" required>
-    <button class="knopf haupt">Anlegen</button>
+    <input type="text" id="name" name="name" maxlength="60" placeholder="<?= h(t('teacher.new_class_placeholder')) ?>" required>
+    <button class="knopf haupt"><?= th('teacher.create') ?></button>
   </div>
-  <label class="haken"><input type="checkbox" name="selbst"> Teilnehmende dürfen sich mit dem Code selbst einen Spitznamen geben</label>
+  <label class="haken"><input type="checkbox" name="selbst"> <?= th('teacher.allow_self_join') ?></label>
 </form>
 
-<?php foreach ($klassen as $k): $tn = $teilnehmerJeKlasse[$k['id']]; ?>
-<details class="karte klasse <?= $k['aktiv'] ? '' : 'ruht' ?>" id="klasse-<?= (int) $k['id'] ?>">
+<?php foreach ($klassen as $k): $tn = $teilnehmerJeKlasse[$k['id']]; $kid = (int) $k['id']; ?>
+<details class="karte klasse <?= $k['aktiv'] ? '' : 'ruht' ?>" id="klasse-<?= $kid ?>"<?= $fehlerKlasse === $kid ? ' open' : '' ?>>
   <summary class="klasse-kopf">
     <span class="pfeil" aria-hidden="true"></span>
     <span class="klasse-titel">
-      <h2><?= h($k['name']) ?><?= $k['aktiv'] ? '' : ' (ruht)' ?></h2>
-      <span class="gedaempft"><?= count($tn) ?> Teilnehmende · <?= $k['selbst_beitreten'] ? 'Selbst beitreten erlaubt' : 'Nur eingetragene Spitznamen' ?></span>
+      <h2><?= h($k['name']) ?><?= $k['aktiv'] ? '' : ' ' . h(t('teacher.paused_suffix')) ?></h2>
+      <span class="gedaempft"><?= th('teacher.participants', ['n' => count($tn)]) ?> · <?= th($k['selbst_beitreten'] ? 'teacher.self_join_on' : 'teacher.self_join_off') ?></span>
     </span>
-    <span class="code-anzeige" title="Klassencode"><?= h($k['code']) ?></span>
+    <span class="code-anzeige" title="<?= h(t('login.class_code')) ?>"><?= h($k['code']) ?></span>
   </summary>
   <div class="klasse-inhalt">
+  <?php if ($fehler !== null && $fehlerKlasse === $kid): ?>
+  <div class="hinweis fehler"><?= h($fehler) ?></div>
+  <?php endif; ?>
 
   <div class="zeile">
-    <a class="knopf haupt" href="<?= KURS_APP_PFAD ?>klasse.php?id=<?= (int) $k['id'] ?>">Entwürfe &amp; Startentwürfe</a>
+    <a class="knopf haupt" href="<?= KURS_APP_PFAD ?>klasse.php?id=<?= $kid ?>"><?= th('teacher.designs') ?></a>
     <?php foreach ([
-        'aktiv'   => $k['aktiv'] ? 'Ruhen lassen' : 'Wieder öffnen',
-        'selbst'  => $k['selbst_beitreten'] ? 'Selbst beitreten verbieten' : 'Selbst beitreten erlauben',
-        'code_neu'=> 'Neuer Code',
+        'aktiv'    => $k['aktiv'] ? 'teacher.pause' : 'teacher.reopen',
+        'selbst'   => $k['selbst_beitreten'] ? 'teacher.forbid_self_join' : 'teacher.allow_self_join_button',
+        'code_neu' => 'teacher.new_code_button',
     ] as $aktion => $text): ?>
-    <form method="post"><?= csrf_feld() ?><input type="hidden" name="aktion" value="<?= $aktion ?>"><input type="hidden" name="klasse" value="<?= (int) $k['id'] ?>"><button class="knopf"><?= h($text) ?></button></form>
+    <form method="post"><?= csrf_feld() ?><input type="hidden" name="aktion" value="<?= $aktion ?>"><input type="hidden" name="klasse" value="<?= $kid ?>"><button class="knopf"><?= th($text) ?></button></form>
     <?php endforeach; ?>
-    <form method="post" onsubmit="return confirm('Klasse „<?= h(addslashes($k['name'])) ?>“ löschen? Die Teilnehmenden können sich danach nicht mehr anmelden. Ihre Entwürfe bleiben auf dem Server.')"><?= csrf_feld() ?><input type="hidden" name="aktion" value="klasse_weg"><input type="hidden" name="klasse" value="<?= (int) $k['id'] ?>"><button class="knopf leise gefahr">Klasse löschen</button></form>
+    <form method="post" onsubmit="<?= rueckfrage(t('teacher.delete_class_confirm', ['name' => $k['name']])) ?>"><?= csrf_feld() ?><input type="hidden" name="aktion" value="klasse_weg"><input type="hidden" name="klasse" value="<?= $kid ?>"><button class="knopf leise gefahr"><?= th('teacher.delete_class') ?></button></form>
   </div>
+
+  <?php if (count(sprachen()) > 1): ?>
+  <form method="post" class="zeile" style="margin-top: 12px">
+    <?= csrf_feld() ?><input type="hidden" name="aktion" value="sprache"><input type="hidden" name="klasse" value="<?= $kid ?>">
+    <label for="sprache-<?= $kid ?>" style="margin: 0"><?= th('teacher.class_language') ?></label>
+    <select id="sprache-<?= $kid ?>" name="sprache" class="schmal" onchange="this.form.submit()">
+      <?php foreach (sprachen() as $code => $name): ?>
+      <option value="<?= h($code) ?>"<?= $code === $k['sprache'] ? ' selected' : '' ?>><?= h($name) ?></option>
+      <?php endforeach; ?>
+    </select>
+    <noscript><button class="knopf"><?= th('common.save') ?></button></noscript>
+    <span class="gedaempft"><?= th('teacher.class_language_hint') ?></span>
+  </form>
+  <?php endif; ?>
 
   <form method="post">
     <?= csrf_feld() ?>
     <input type="hidden" name="aktion" value="teilnehmer_neu">
-    <input type="hidden" name="klasse" value="<?= (int) $k['id'] ?>">
-    <label for="namen-<?= (int) $k['id'] ?>">Teilnehmende eintragen (Spitznamen, durch Komma getrennt)</label>
+    <input type="hidden" name="klasse" value="<?= $kid ?>">
+    <label for="namen-<?= $kid ?>"><?= th('teacher.add_participants') ?></label>
     <div class="zeile">
-      <input type="text" id="namen-<?= (int) $k['id'] ?>" name="namen" placeholder="Anna, Ben, Carla">
-      <button class="knopf">Eintragen</button>
+      <input type="text" id="namen-<?= $kid ?>" name="namen" placeholder="<?= h(t('teacher.add_participants_placeholder')) ?>">
+      <button class="knopf"><?= th('teacher.add') ?></button>
     </div>
   </form>
 
   <?php if ($tn): ?>
   <table>
-    <thead><tr><th>Spitzname</th><th>Zuletzt angemeldet</th><th></th></tr></thead>
+    <thead><tr><th><?= th('login.nickname') ?></th><th><?= th('teacher.last_login') ?></th><th></th></tr></thead>
     <tbody>
-    <?php foreach ($tn as $t): ?>
+    <?php foreach ($tn as $t): $tid = (int) $t['id']; ?>
       <tr>
         <td><?= h($t['spitzname']) ?></td>
-        <td class="gedaempft"><?= $t['zuletzt'] ? h(date('d.m.Y H:i', strtotime($t['zuletzt'] . ' UTC'))) : 'noch nie' ?></td>
-        <td style="text-align: right">
-          <form method="post" onsubmit="return confirm('„<?= h(addslashes($t['spitzname'])) ?>“ entfernen? Die Entwürfe bleiben auf dem Server.')"><?= csrf_feld() ?><input type="hidden" name="aktion" value="teilnehmer_weg"><input type="hidden" name="klasse" value="<?= (int) $k['id'] ?>"><input type="hidden" name="teilnehmer" value="<?= (int) $t['id'] ?>"><button class="knopf leise gefahr">Entfernen</button></form>
+        <td class="gedaempft"><?= $t['zuletzt'] ? h(wann((int) strtotime($t['zuletzt'] . ' UTC'))) : th('teacher.never') ?></td>
+        <td class="aktionen">
+          <details class="umbenennen">
+            <summary class="knopf leise"><?= th('teacher.rename') ?></summary>
+            <form method="post" class="zeile">
+              <?= csrf_feld() ?><input type="hidden" name="aktion" value="teilnehmer_umbenennen"><input type="hidden" name="klasse" value="<?= $kid ?>"><input type="hidden" name="teilnehmer" value="<?= $tid ?>">
+              <input type="text" name="spitzname" value="<?= h($t['spitzname']) ?>" maxlength="24" required aria-label="<?= h(t('student.rename_label')) ?>">
+              <button class="knopf"><?= th('common.save') ?></button>
+            </form>
+          </details>
+          <form method="post" onsubmit="<?= rueckfrage(t('teacher.remove_confirm', ['name' => $t['spitzname']])) ?>"><?= csrf_feld() ?><input type="hidden" name="aktion" value="teilnehmer_weg"><input type="hidden" name="klasse" value="<?= $kid ?>"><input type="hidden" name="teilnehmer" value="<?= $tid ?>"><button class="knopf leise gefahr"><?= th('teacher.remove') ?></button></form>
         </td>
       </tr>
     <?php endforeach; ?>
@@ -216,7 +277,7 @@ kopf('Kursleitung', $wer);
 </script>
 
 <?php if (!$klassen): ?>
-<p class="gedaempft" style="margin-top: 20px">Noch keine Klassen. Leg oben die erste an.</p>
+<p class="gedaempft" style="margin-top: 20px"><?= th('teacher.no_classes') ?></p>
 <?php endif; ?>
 <?php
 fuss();

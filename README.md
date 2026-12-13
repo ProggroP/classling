@@ -25,6 +25,8 @@ lib/               shared PHP (config, DB, session, layout), outside the web roo
 vendor/            layerling's original store.php (built, not in git)
 daten/             SQLite DB, sessions, designs (server only, not in git)
 server/            .htaccess and .user.ini templates
+lang/              translations (JSON), outside the web root
+tools/             i18n-check.php, run on every pull request
 ```
 
 ## Build and deploy
@@ -38,6 +40,13 @@ python3 hochladen.py     # FTPS mirror to the host (asks for the password)
 
 `lib/config.local.php` (setup key) and `upload.ini` (FTP host and user) are local
 only. Details and decisions are in `PLAN.md` (German).
+
+## Translations
+
+English is the default; teachers and participants pick a language at the bottom of each
+page, and each class has a language that participants get (also in layerling) unless they
+chose one themselves. Texts live in `lang/*.json`; see [lang/README.md](lang/README.md)
+for how to fix a text or add a language through a pull request.
 
 ## License
 

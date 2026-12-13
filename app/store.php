@@ -12,7 +12,7 @@ if ($wer === null) {
     http_response_code(401);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    echo json_encode(['enabled' => false, 'projects' => [], 'error' => 'Bitte zuerst anmelden.']);
+    echo json_encode(['enabled' => false, 'projects' => [], 'error' => t('error.login_first')]);
     exit;
 }
 

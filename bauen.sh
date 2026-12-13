@@ -39,10 +39,11 @@ cp "$hier/server/user.ini" "$ziel/klasse/.user.ini"
 
 # lib/, daten/ und vendor/ liegen neben dem Webroot; falls doch einmal erreichbar, sperren.
 mkdir -p "$hier/daten"
-for d in lib daten vendor; do
+for d in lib daten vendor lang; do
     printf 'Require all denied\n' > "$hier/$d/.htaccess"
 done
 
+php "$hier/tools/i18n-check.php" | tail -1
 for f in "$ziel/store.php" "$ziel"/klasse/*.php "$hier"/lib/*.php; do
     php -l "$f" > /dev/null || exit 1
 done

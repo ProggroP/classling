@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/i18n.php';
 
 function db(): PDO
 {
@@ -59,6 +60,11 @@ function schema_anlegen(PDO $pdo): void
         );
         CREATE INDEX IF NOT EXISTS anmeldeversuch_ip ON anmeldeversuch (ip, zeit);
         SQL);
+    // Spätere Spalten: bestehende Datenbanken nachrüsten.
+    $spalten = array_column($pdo->query('PRAGMA table_info(klasse)')->fetchAll(), 'name');
+    if (!in_array('sprache', $spalten, true)) {
+        $pdo->exec("ALTER TABLE klasse ADD COLUMN sprache TEXT NOT NULL DEFAULT 'en'");
+    }
 }
 
 /*
@@ -185,12 +191,37 @@ function spitzname_problem(string $spitzname): ?string
 {
     $len = zeichen($spitzname);
     if ($len < 2 || $len > 24) {
-        return 'Der Spitzname braucht 2 bis 24 Zeichen.';
+        return t('nickname.length');
     }
     if (!preg_match('/^[\p{L}\p{N} .\-]+$/u', $spitzname) || kennung_teil($spitzname) === '') {
-        return 'Im Spitznamen bitte nur Buchstaben, Ziffern, Leerzeichen, Punkt und Bindestrich.';
+        return t('nickname.chars');
     }
     return null;
+}
+
+/**
+ * Spitzname ändern. Der Ordner hängt an der Kennung, nicht am Namen: alle Entwürfe bleiben, wo sie sind.
+ * Gibt einen Fehlertext zurück oder null.
+ */
+function spitzname_aendern(int $teilnehmerId, int $klasseId, string $neu): ?string
+{
+    $problem = spitzname_problem($neu);
+    if ($problem !== null) {
+        return $problem;
+    }
+    $stmt = db()->prepare('SELECT 1 FROM teilnehmer WHERE klasse_id = ? AND spitzname = ? COLLATE NOCASE AND id <> ?');
+    $stmt->execute([$klasseId, $neu, $teilnehmerId]);
+    if ($stmt->fetchColumn()) {
+        return t('nickname.taken', ['name' => $neu]);
+    }
+    db()->prepare('UPDATE teilnehmer SET spitzname = ? WHERE id = ? AND klasse_id = ?')->execute([$neu, $teilnehmerId, $klasseId]);
+    return null;
+}
+
+/** Spitzname wie eingegeben, Leerraum zusammengefasst. */
+function spitzname_bereinigen(string $roh): string
+{
+    return trim(preg_replace('/\s+/u', ' ', $roh) ?? '');
 }
 
 function teilnehmer_anlegen(int $klasseId, string $code, string $spitzname): array

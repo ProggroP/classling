@@ -14,18 +14,45 @@ if ($wer !== null && $wer['rolle'] === 'lehrer') {
     umleiten('lehrer.php');
 }
 if ($wer !== null) {
-    // Startseite der Teilnehmenden: von hier geht es zu layerling, und hier meldet man sich ab.
-    kopf('Start', $wer, 'schmal');
+    // Startseite der Teilnehmenden: von hier geht es zu layerling, hier ändert man den Spitznamen und meldet sich ab.
+    $fehler = null;
+    $neuerName = '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aktion'] ?? '') === 'umbenennen') {
+        csrf_pruefen();
+        $neuerName = spitzname_bereinigen((string) ($_POST['spitzname'] ?? ''));
+        if ($neuerName === $wer['anzeige']) {
+            umleiten('');
+        }
+        $fehler = spitzname_aendern($wer['id'], $wer['klasse_id'], $neuerName);
+        if ($fehler === null) {
+            meldung(t('student.renamed', ['name' => $neuerName]));
+            umleiten('');
+        }
+    }
+    kopf(t('student.title'), $wer, 'schmal');
     ?>
-<h1>Hallo <?= h($wer['anzeige']) ?>!</h1>
+<h1><?= th('student.hello', ['name' => $wer['anzeige']]) ?></h1>
 <div class="karte">
-  <p>Du bist in der Klasse <strong><?= h($wer['klasse']) ?></strong> angemeldet. Deine Entwürfe findest du in layerling im Tab „Server“.</p>
-  <a class="knopf haupt gross" href="<?= KURS_APP_PFAD ?>weiter.php">layerling öffnen</a>
+  <p><?= th('student.intro', ['class' => $wer['klasse']]) ?></p>
+  <a class="knopf haupt gross" href="<?= KURS_APP_PFAD ?>weiter.php"><?= th('nav.open_layerling') ?></a>
 </div>
-<div class="hinweis" style="margin-top: 16px">
-  <strong>Am Ende des Kurses:</strong> Hierher zurück (<code><?= h(($_SERVER['HTTP_HOST'] ?? '') . KURS_APP_PFAD) ?></code>)
-  und oben rechts <strong>Abmelden</strong>. Dann sieht niemand nach dir an diesem Rechner deine Entwürfe.
-</div>
+<div class="hinweis" style="margin-top: 16px"><?= th('student.logout_hint', ['address' => ($_SERVER['HTTP_HOST'] ?? '') . KURS_APP_PFAD]) ?></div>
+<details class="karte aufklapper"<?= $fehler !== null ? ' open' : '' ?>>
+  <summary><?= th('student.rename') ?></summary>
+  <?php if ($fehler !== null): ?>
+  <div class="hinweis fehler"><?= h($fehler) ?></div>
+  <?php endif; ?>
+  <form method="post">
+    <?= csrf_feld() ?>
+    <input type="hidden" name="aktion" value="umbenennen">
+    <label for="spitzname"><?= th('student.rename_label') ?></label>
+    <div class="zeile">
+      <input type="text" id="spitzname" name="spitzname" value="<?= h($neuerName !== '' ? $neuerName : $wer['anzeige']) ?>" maxlength="24" required>
+      <button class="knopf"><?= th('student.rename_button') ?></button>
+    </div>
+    <p class="gedaempft"><?= th('student.rename_hint') ?></p>
+  </form>
+</details>
 <?php
     fuss();
     exit;
@@ -39,7 +66,7 @@ $benutzername = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_pruefen();
-    $gesperrt = 'Zu viele Versuche. Bitte in zehn Minuten noch einmal.';
+    $gesperrt = t('login.too_many');
     if ($alsLehrer) {
         $benutzername = trim((string) ($_POST['benutzername'] ?? ''));
         $passwort = (string) ($_POST['passwort'] ?? '');
@@ -55,11 +82,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 umleiten('lehrer.php');
             }
             fehlversuch_merken($sperre);
-            $fehler = 'Benutzername oder Passwort stimmt nicht.';
+            $fehler = t('login.teacher_wrong');
         }
     } else {
         $code = code_normalisieren((string) ($_POST['code'] ?? ''));
-        $spitzname = trim(preg_replace('/\s+/u', ' ', (string) ($_POST['spitzname'] ?? '')) ?? '');
+        $spitzname = spitzname_bereinigen((string) ($_POST['spitzname'] ?? ''));
         $stmt = db()->prepare('SELECT id, code, selbst_beitreten FROM klasse WHERE code = ? AND aktiv = 1');
         $stmt->execute([$code]);
         $klasse = $stmt->fetch();
@@ -89,17 +116,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if ($fehler === null) {
             fehlversuch_merken($sperre);
-            $fehler = 'Klassencode oder Spitzname stimmt nicht. Frag deine Kursleitung.';
+            $fehler = t('login.student_wrong');
         }
     }
 }
 
-kopf('Anmelden', null, 'schmal');
+kopf(t('login.title'), null, 'schmal');
 ?>
-<h1>Anmelden</h1>
+<h1><?= th('login.title') ?></h1>
 <nav class="reiter">
-  <a href="?" class="<?= $alsLehrer ? '' : 'aktiv' ?>">Teilnehmen</a>
-  <a href="?als=lehrer" class="<?= $alsLehrer ? 'aktiv' : '' ?>">Kursleitung</a>
+  <a href="?" class="<?= $alsLehrer ? '' : 'aktiv' ?>"><?= th('login.tab_student') ?></a>
+  <a href="?als=lehrer" class="<?= $alsLehrer ? 'aktiv' : '' ?>"><?= th('login.tab_teacher') ?></a>
 </nav>
 <?php if ($fehler !== null): ?>
 <div class="hinweis fehler"><?= h($fehler) ?></div>
@@ -108,18 +135,18 @@ kopf('Anmelden', null, 'schmal');
   <?= csrf_feld() ?>
 <?php if ($alsLehrer): ?>
   <input type="hidden" name="als" value="lehrer">
-  <label for="benutzername">Benutzername</label>
+  <label for="benutzername"><?= th('login.username') ?></label>
   <input type="text" id="benutzername" name="benutzername" value="<?= h($benutzername) ?>" autocomplete="username" required autofocus>
-  <label for="passwort">Passwort</label>
+  <label for="passwort"><?= th('login.password') ?></label>
   <input type="password" id="passwort" name="passwort" autocomplete="current-password" required>
 <?php else: ?>
-  <label for="code">Klassencode</label>
+  <label for="code"><?= th('login.class_code') ?></label>
   <input type="text" id="code" name="code" class="code" value="<?= h($code) ?>" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" required autofocus>
-  <label for="spitzname">Spitzname</label>
+  <label for="spitzname"><?= th('login.nickname') ?></label>
   <input type="text" id="spitzname" name="spitzname" value="<?= h($spitzname) ?>" maxlength="24" autocomplete="nickname" required>
-  <p class="gedaempft">Den Code und deinen Spitznamen bekommst du von der Kursleitung.</p>
+  <p class="gedaempft"><?= th('login.student_hint') ?></p>
 <?php endif; ?>
-  <button class="knopf haupt gross">Anmelden</button>
+  <button class="knopf haupt gross"><?= th('login.button') ?></button>
 </form>
 <?php
 fuss();

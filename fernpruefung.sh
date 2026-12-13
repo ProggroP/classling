@@ -26,6 +26,7 @@ pruefe "store.php mit gefälschtem Header abgewiesen"     "401"      "$U/store.p
 pruefe "Original store-layerling.php nicht im Webroot"   "403|404"  "$U/store-layerling.php"
 pruefe "anderes .php im Webroot gesperrt"                "403|404"  "$U/irgendwas.php"
 pruefe "vendor/ nicht erreichbar"                        "403|404"  "$U/vendor/layerling-store.php"
+pruefe "lang/ nicht erreichbar"                          "403|404"  "$U/lang/en.json"
 pruefe "lib/ nicht erreichbar"                           "403|404"  "$U/lib/config.php"
 pruefe "daten/ nicht erreichbar"                         "403|404"  "$U/daten/kurs.sqlite"
 pruefe "../lib über den Pfad nicht erreichbar"           "400|403|404"  "$U/../lib/config.php" --path-as-is

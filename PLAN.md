@@ -236,3 +236,22 @@ Gefunden:
 layerling ist AGPL. Der Export bleibt unverändert und wird nur aufgerufen. Trotzdem
 im Fuß auf den Quellcode verlinken (github.com/henmedia/layerling) und die eigene
 App als eigenes Repo führen (`ProggroP/…`, privat oder öffentlich).
+
+## Nachträge 13.12.2026
+
+- **Klassen** als aufklappbare Zeilen (`<details>`), offen bleibt die zuletzt
+  bearbeitete (`#klasse-N`). `kurs.css` mit `?v=<mtime>` gegen alte Kopien
+  im Cache.
+- **Umbenennen:** Teilnehmende auf ihrer Startseite, Kursleitung in der
+  Liste. Der Ordner hängt an der Kennung, die Entwürfe bleiben liegen.
+- **Sprachen:** Standard Englisch (`KURS_STANDARD_SPRACHE`). Texte in
+  `lang/<code>.json`, Englisch ist Vorlage und Rückfall; Anleitung in
+  `lang/README.md`, Prüfung `tools/i18n-check.php` (auch als GitHub Action).
+  Reihenfolge: eigene Wahl (Cookie `kurs_lang`, Auswahl im Fuß) > Sprache
+  der Klasse (Spalte `klasse.sprache`, für Teilnehmende) > Standard.
+  `weiter.php` setzt `layerling.language`, wenn layerling die Sprache kennt;
+  nur bei Änderung oder wenn layerling keine hat (Merker
+  `kurs.layerlingLanguage`), damit eine Wahl in layerling selbst bleibt.
+  Getestet: layerling öffnet nach Wechsel auf Deutsch bzw. Englisch in der
+  jeweiligen Sprache.
+- `check.php` ist noch deutsch (nur für die Einrichtung).

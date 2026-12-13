@@ -56,11 +56,14 @@ function angemeldet(): ?array
         return $z ? ['rolle' => 'lehrer', 'id' => (int) $z['id'], 'kennung' => $z['kennung'], 'anzeige' => $z['name'], 'klasse_id' => null] : null;
     }
     $stmt = db()->prepare(
-        'SELECT t.id, t.spitzname, t.kennung, t.klasse_id, k.name AS klasse FROM teilnehmer t
+        'SELECT t.id, t.spitzname, t.kennung, t.klasse_id, k.name AS klasse, k.sprache FROM teilnehmer t
          JOIN klasse k ON k.id = t.klasse_id WHERE t.id = ? AND k.aktiv = 1'
     );
     $stmt->execute([$wer['id']]);
     $z = $stmt->fetch();
+    if ($z) {
+        sprache_vorgabe($z['sprache']);
+    }
     return $z ? ['rolle' => 'teilnehmer', 'id' => (int) $z['id'], 'kennung' => $z['kennung'], 'anzeige' => $z['spitzname'],
         'klasse_id' => (int) $z['klasse_id'], 'klasse' => $z['klasse']] : null;
 }
@@ -104,7 +107,7 @@ function csrf_pruefen(): void
     $token = $_POST['csrf'] ?? '';
     if (!is_string($token) || empty($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'], $token)) {
         http_response_code(400);
-        exit('Die Seite war zu lange offen. Bitte neu laden und noch einmal versuchen.');
+        exit(t('error.csrf'));
     }
 }
 
