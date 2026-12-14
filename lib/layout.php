@@ -23,6 +23,14 @@ function kopf(string $titel, ?array $wer = null, string $klasse = ''): void
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= h($titel) ?> – <?= KURS_NAME ?></title>
 <link rel="stylesheet" href="<?= h(css_adresse()) ?>">
+<?php if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'): ?>
+<script>
+// This page answers a form (e.g. a mistyped login). Turn its history entry into a plain GET of the same
+// address, so that the Back button from layerling later reloads the page instead of showing Firefox's
+// "Document Expired" (pages are no-store, so the browser would have to send the form again).
+history.replaceState(null, "", location.href);
+</script>
+<?php endif; ?>
 </head>
 <body>
 <header class="topbar">
