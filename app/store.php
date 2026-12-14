@@ -23,6 +23,8 @@ $werte = [
     'LAYERLING_USER_HEADER'         => KURS_BENUTZER_HEADER,
     'LAYERLING_TEACHERS'            => $teachers,
     'LAYERLING_SHARED_PROJECTS_DIR' => KURS_ENTWUERFE,
+    // Our editor page (edit.php) frames layerling and opens designs with layerling:open.
+    'LAYERLING_EMBED_HOST_ORIGINS'  => einbettende_herkuenfte(),
 ];
 foreach ($werte as $name => $wert) {
     putenv($name . '=' . $wert);

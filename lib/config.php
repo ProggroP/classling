@@ -52,5 +52,28 @@ date_default_timezone_set('Europe/Berlin');
 /** After this long without a request (saving in layerling counts too) the session ends. */
 defined('KURS_LEERLAUF_SEKUNDEN') || define('KURS_LEERLAUF_SEKUNDEN', 4 * 3600);
 
+/**
+ * Origins that may frame layerling and open designs in it (LAYERLING_EMBED_HOST_ORIGINS, comma list).
+ * Empty: this address itself, since edit.php lives here next to layerling. Set it in config.local.php only
+ * when that guess is wrong behind a proxy, e.g. 'https://classling.example.org'.
+ */
+defined('KURS_EINBETTEN') || define('KURS_EINBETTEN', '');
+
+/**
+ * The value for LAYERLING_EMBED_HOST_ORIGINS. From the Host header with http and https both: behind a proxy
+ * PHP does not reliably see the scheme the browser used, and both name only this address.
+ */
+function einbettende_herkuenfte(): string
+{
+    if (KURS_EINBETTEN !== '') {
+        return KURS_EINBETTEN;
+    }
+    $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
+    if (!preg_match('/^[a-z0-9.-]+(:\d{1,5})?$/', $host)) {
+        return '';
+    }
+    return 'https://' . $host . ',http://' . $host;
+}
+
 /** Header through which the wrapper tells layerling the user. Set by the wrapper itself, never by the browser. */
 const KURS_BENUTZER_HEADER = 'X-Classling-User';

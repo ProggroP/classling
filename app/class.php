@@ -137,20 +137,6 @@ $stmt->execute([$klasseId]);
 $teilnehmer = $stmt->fetchAll();
 $vorlagen = vorlagen($klasseId);
 
-/** A tile as on the layerling start page. */
-function kachel(array $e, ?string $bild, ?string $link, string $unten): string
-{
-    $titel = h($e['name']);
-    $bildHtml = $bild !== null
-        ? '<img src="' . h($bild) . '" alt="" loading="lazy">'
-        : '<span class="kachel-leer">' . th('class.no_preview') . '</span>';
-    $innen = '<span class="kachel-bild">' . $bildHtml . '</span><span class="kachel-name">' . $titel . '</span>'
-        . '<span class="kachel-info">' . $unten . '</span>';
-    return $link !== null
-        ? '<a class="kachel" href="' . h($link) . '" title="' . h(t('class.download', ['name' => $e['name']])) . '">' . $innen . '</a>'
-        : '<div class="kachel">' . $innen . '</div>';
-}
-
 /**
  * Preview of a starter design. The starters folder is not reachable through store.php, so the (small) PNG is
  * put into the page as a data URL; null when there is no preview yet.
@@ -229,9 +215,21 @@ kopf($klasse['name'], $wer);
   </div>
   <?php if ($liste): ?>
   <div class="kacheln">
-    <?php foreach ($liste as $e): ?>
-    <?= kachel($e, $e['vorschau'] ? store_adresse($t['kennung'], $e, true) : null, store_adresse($t['kennung'], $e, false),
-        h(wann($e['geaendert'])) . ($e['unterordner'] !== '' ? ' · ' . h($e['unterordner']) : '')) ?>
+    <?php foreach ($liste as $e):
+        // Click opens the design in layerling (read-only copy for the teacher); the file stays downloadable.
+        $oeffnen = editor_adresse($t['kennung'], $e);
+        if ($oeffnen !== null) {
+            $oeffnen .= '&' . http_build_query(['back' => 'class.php?id=' . $klasseId]);
+        }
+        $laden = store_adresse($t['kennung'], $e, false); ?>
+    <div>
+      <?= kachel($e, $e['vorschau'] ? store_adresse($t['kennung'], $e, true) : null, $oeffnen ?? $laden,
+          h(wann($e['geaendert'])) . ($e['unterordner'] !== '' ? ' · ' . h($e['unterordner']) : ''),
+          t($oeffnen !== null ? 'class.open' : 'class.download', ['name' => $e['name']])) ?>
+      <?php if ($oeffnen !== null): ?>
+      <a class="knopf leise" href="<?= h($laden) ?>" title="<?= h(t('class.download', ['name' => $e['name']])) ?>"><?= th('class.download_short') ?></a>
+      <?php endif; ?>
+    </div>
     <?php endforeach; ?>
   </div>
   <?php else: ?>

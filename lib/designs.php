@@ -86,16 +86,67 @@ function entwuerfe_in(string $ordner, string $unterordner = '', int $tiefe = 0):
     return $ergebnis;
 }
 
-/** Address at which store.php gives a teacher the preview or file of a participant's design. */
-function store_adresse(string $kennung, array $entwurf, bool $bild): string
+/**
+ * Address at which store.php gives the preview or file of a design: a teacher's view of a participant's design
+ * ($kennung of the participant), or with null the participant's own design.
+ */
+function store_adresse(?string $kennung, array $entwurf, bool $bild): string
 {
-    $pfad = '.users/' . $kennung . ($entwurf['unterordner'] !== '' ? '/' . $entwurf['unterordner'] : '');
+    $teile = $kennung !== null ? ['.users', $kennung] : [];
+    if ($entwurf['unterordner'] !== '') {
+        $teile[] = $entwurf['unterordner'];
+    }
+    $pfad = implode('/', $teile);
     $query = ['path' => $pfad, 'fileName' => $entwurf['datei']];
     if ($bild) {
         $query['thumbnail'] = '1';
         $query['v'] = $entwurf['revision'];
     }
     return '/store.php?' . http_build_query($query);
+}
+
+/**
+ * Path of a design as layerling's server tab sees it: for the participant themself relative to their own folder,
+ * for a teacher ($kennung of the participant) through the students' folder ".users/<kennung>/…".
+ */
+function entwurf_pfad(?string $kennung, array $entwurf): string
+{
+    $teile = $kennung !== null ? ['.users', $kennung] : [];
+    if ($entwurf['unterordner'] !== '') {
+        $teile[] = $entwurf['unterordner'];
+    }
+    $teile[] = $entwurf['datei'];
+    return implode('/', $teile);
+}
+
+/**
+ * Address of our editor page that opens the design in layerling (layerling:open), or null when layerling
+ * cannot open it that way (only .lyl files, not old .skf ones).
+ */
+function editor_adresse(?string $kennung, array $entwurf): ?string
+{
+    if (!preg_match('/\.lyl$/i', $entwurf['datei'])) {
+        return null;
+    }
+    return KURS_APP_PFAD . 'edit.php?' . http_build_query(['path' => entwurf_pfad($kennung, $entwurf)]);
+}
+
+/**
+ * Checks a path for layerling:open the way layerling does (parseOpenPath), so that our page can say at once
+ * when a link is broken instead of waiting for an editor that ignores it.
+ */
+function oeffnen_pfad_ok(string $pfad): bool
+{
+    if ($pfad === '' || strlen($pfad) > 1024 || preg_match('/[\x00-\x1f\x7f\\\\]/', $pfad) || $pfad[0] === '/'
+        || !preg_match('/\.lyl$/i', $pfad)) {
+        return false;
+    }
+    foreach (explode('/', $pfad) as $teil) {
+        if ($teil === '' || $teil === '.' || $teil === '..') {
+            return false;
+        }
+    }
+    return true;
 }
 
 /** Roughly checks whether a file is a layerling design (ZIP with project.json, like store.php looks_like_lyl). */

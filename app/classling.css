@@ -461,3 +461,42 @@ body.druck { background: #fff; }
   .streifen-app { color: #000; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* Editor page (edit.php): a slim bar above layerling, which fills the rest of the window. */
+body.editor-seite {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.editor-leiste {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  height: 44px;
+  padding: 0 10px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--topbar-border);
+  font-size: 14px;
+}
+
+.editor-leiste form { margin: 0; }
+.editor-leiste .knopf { padding-top: 4px; padding-bottom: 4px; }
+.editor-name { font-weight: 600; color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.editor-status { flex: 1; color: var(--ok); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.editor-status.fehler { color: var(--error); white-space: normal; line-height: 1.2; }
+.editor-wer { color: var(--text-muted); white-space: nowrap; }
+
+@media (max-width: 700px) {
+  .editor-wer { display: none; }
+}
+
+.editor-rahmen {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  display: block;
+}

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
+require_once dirname(__DIR__, 2) . '/lib/designs.php';
 
 $anzahlLehrer = (int) db()->query('SELECT COUNT(*) FROM lehrer')->fetchColumn();
 if ($anzahlLehrer === 0) {
@@ -36,6 +37,15 @@ if ($wer !== null) {
   <p><?= th('student.intro', ['class' => $wer['klasse']]) ?></p>
   <a class="knopf haupt gross" href="<?= KURS_APP_PFAD ?>open.php"><?= th('nav.open_layerling') ?></a>
 </div>
+<?php $liste = array_slice(entwuerfe_in(benutzer_ordner($wer['kennung'])), 0, 24); if ($liste): ?>
+<h2><?= th('student.designs') ?></h2>
+<div class="kacheln">
+  <?php foreach ($liste as $e): ?>
+  <?= kachel($e, $e['vorschau'] ? store_adresse(null, $e, true) : null, editor_adresse(null, $e),
+      h(wann($e['geaendert'])) . ($e['unterordner'] !== '' ? ' · ' . h($e['unterordner']) : ''), t('class.open', ['name' => $e['name']])) ?>
+  <?php endforeach; ?>
+</div>
+<?php endif; ?>
 <div class="hinweis" style="margin-top: 16px"><?= th('student.logout_hint', ['address' => ($_SERVER['HTTP_HOST'] ?? '') . KURS_APP_PFAD]) ?></div>
 <details class="karte aufklapper"<?= $fehler !== null ? ' open' : '' ?>>
   <summary><?= th('student.rename') ?></summary>

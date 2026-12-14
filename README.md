@@ -11,6 +11,9 @@ used with the kind permission of layerling's author.
   them join themselves), hand out starter designs and look at every student's work.
 - Students log in with class code and nickname, no e-mail or password, and get their
   own server folder in layerling.
+- One click on a design opens it in layerling, for students their own and for teachers a
+  read-only copy of a student's (needs a layerling with the embedding messages
+  `layerling:open` and `layerling:saved`, see [Opening designs with one click](#opening-designs-with-one-click)).
 - Login slips to print and cut: class code and nickname for every student, twelve to a page.
 - Runs on plain PHP shared hosting (PHP ≥ 8.1, SQLite), no reverse proxy, no Docker.
 - English and German, more languages through a pull request (see [Translations](#translations)).
@@ -73,6 +76,8 @@ be writable for PHP (for `data/`).
    const KURS_EINRICHT_SCHLUESSEL = 'some-long-random-string';
    // optional: address printed on the login slips, if the server sees another host name behind a proxy
    // define('KURS_ADRESSE', 'classling.example.org');
+   // optional: origins allowed to open designs in layerling, if the guess from the host name is wrong
+   // define('KURS_EINBETTEN', 'https://classling.example.org');
    ```
 
 4. **Upload** `public/`, `lib/`, `vendor/` and `lang/` next to each other and point the
@@ -98,8 +103,9 @@ described at the top of each file.
 **A new layerling version**
 
 1. Read layerling's [changelog](https://github.com/henmedia/layerling/blob/main/docs/CHANGELOG.md)
-   for changes to `store.php`, `LAYERLING_USER_HEADER`, `LAYERLING_TEACHERS` or the
-   localStorage keys listed below: classling depends on exactly these.
+   for changes to `store.php`, `LAYERLING_USER_HEADER`, `LAYERLING_TEACHERS`,
+   `LAYERLING_EMBED_HOST_ORIGINS`, the embedding messages or the localStorage keys listed
+   below: classling depends on exactly these.
 2. Pull and build the static export in your layerling clone as in step 1 above.
 3. Run `./build.sh --editor /path/to/layerling/apps/web/.next-export`. Do not copy the
    export over `public/` by hand: `build.sh` moves layerling's `store.php` out of the web
@@ -129,7 +135,26 @@ localStorage keys (same origin) before it opens layerling:
 | `layerling.installHintDismissed` | `1` | no "install as app" hint: the app would start without sign-in on classroom computers |
 | `layerling.persistentStorageAsked` | `1` | no "store data persistently?" prompt in Firefox: the server copy is the one that counts |
 
-If layerling ever renames one of these, the matching line in `open.php` needs to follow.
+If layerling ever renames one of these, the matching line in `layerling_vorbereiten_js()`
+in `lib/layout.php` needs to follow.
+
+## Opening designs with one click
+
+A click on a design tile (a student's own designs on their start page, a student's designs
+on a teacher's class page) goes to `class/edit.php`. That page frames layerling under a
+slim classling bar and uses layerling's embedding messages
+([docs/EMBEDDING.md](https://github.com/henmedia/layerling/blob/main/docs/EMBEDDING.md),
+"Opening and saving for a listed host"): it sends `layerling:open` with the design's path,
+and shows "Saved" with the time on every `layerling:saved`.
+
+layerling takes these messages only from origins listed in `LAYERLING_EMBED_HOST_ORIGINS`.
+The wrapper sets it to the address classling runs on (from the `Host` header, `https` and
+`http`), since `edit.php` and layerling share it; `KURS_EINBETTEN` in `config.local.php`
+overrides that. Whether it works is decided by layerling, as for a click in its server tab:
+a student opens only their own designs, a teacher gets a read-only copy of a student's.
+
+With a layerling export older than these messages, `edit.php` says so in its bar and the
+design is picked on the "Server" tab as before. Teachers can still download each design.
 
 ## Backup
 

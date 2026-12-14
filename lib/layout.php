@@ -89,3 +89,45 @@ function css_adresse(): string
     $zeit = @filemtime(is_file($echt) ? $echt : $datei);
     return KURS_APP_PFAD . 'classling.css' . ($zeit ? '?v=' . $zeit : '');
 }
+
+/**
+ * Script that prepares layerling in this browser before it starts: "new designs on the server", the language,
+ * no install or storage prompts. The static export does not ask the server for defaults, hence localStorage.
+ * Used by open.php and edit.php; same address, so the settings reach the framed editor too.
+ */
+function layerling_vorbereiten_js(): string
+{
+    // Pass the language on to layerling, if layerling knows it.
+    $sprache = (string) json_encode(in_array(sprache(), LAYERLING_SPRACHEN, true) ? sprache() : null);
+    return <<<JS
+try {
+  localStorage.setItem("layerling.newDesignsOnServer", "1");
+  // No "Install as app": the app would start without login and stay behind on classroom computers.
+  localStorage.setItem("layerling.installHintDismissed", "1");
+  // No "keep data persistently?" prompt in Firefox: the design that counts is on the server, the browser copy is
+  // only a working copy, and on shared classroom computers nobody should be asked this.
+  localStorage.setItem("layerling.persistentStorageAsked", "1");
+  // Set the language only when it changed here or layerling has none yet (after logging out):
+  // whoever picks another language in layerling itself keeps it.
+  var sprache = {$sprache};
+  if (sprache && (!localStorage.getItem("layerling.language") || localStorage.getItem("classling.layerlingLanguage") !== sprache)) {
+    localStorage.setItem("layerling.language", sprache);
+    localStorage.setItem("classling.layerlingLanguage", sprache);
+  }
+} catch (e) {}
+JS;
+}
+
+/** A tile as on the layerling start page. */
+function kachel(array $e, ?string $bild, ?string $link, string $unten, string $linkTitel = ''): string
+{
+    $titel = h($e['name']);
+    $bildHtml = $bild !== null
+        ? '<img src="' . h($bild) . '" alt="" loading="lazy">'
+        : '<span class="kachel-leer">' . th('class.no_preview') . '</span>';
+    $innen = '<span class="kachel-bild">' . $bildHtml . '</span><span class="kachel-name">' . $titel . '</span>'
+        . '<span class="kachel-info">' . $unten . '</span>';
+    return $link !== null
+        ? '<a class="kachel" href="' . h($link) . '" title="' . h($linkTitel) . '">' . $innen . '</a>'
+        : '<div class="kachel">' . $innen . '</div>';
+}
