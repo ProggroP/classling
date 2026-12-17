@@ -192,6 +192,9 @@ details.klappe[open] > summary { border-bottom: 1px solid var(--border); border-
 details.klappe > summary h2 { margin: 0; font-size: 19px; }
 details.klappe[open] .pfeil { transform: rotate(45deg); }
 .klappe-inhalt { padding: 16px 20px 20px; }
+details.klappe > summary { flex-wrap: wrap; row-gap: 2px; }
+details.klappe > summary h2 { min-width: 0; overflow-wrap: anywhere; }
+.klappe-info { margin-left: auto; }
 .anzahl {
   min-width: 24px;
   padding: 1px 8px;
@@ -463,6 +466,8 @@ input[type=file] { flex: 1 1 220px; font: inherit; font-size: 14px; }
   .brand-name { font-size: 19px; }
   .klasse-kopf { flex-wrap: wrap; }
   details.klasse > summary, .klasse-inhalt, details.klappe > summary, .klappe-inhalt { padding-left: 14px; padding-right: 14px; }
+  /* Last login of a participant in a line of its own, under the name. */
+  .klappe-info { flex-basis: 100%; margin-left: 0; padding-left: 22px; }
   /* Participants: name and last login in one line, the actions below them over the full width. */
   table.teilnehmer thead { display: none; }
   table.teilnehmer tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; border-bottom: 1px solid var(--border); }

@@ -293,25 +293,6 @@ kopf($klasse['name'], $wer);
   </form>
   </div>
 </details>
-<script>
-// Starter designs and material fold open and closed; each class remembers that in this browser.
-// After an action the server opens its section (?open=…); the page stays at the top, where the message is.
-(function () {
-  var merker = 'classling.offen.<?= $klasseId ?>.';
-  document.querySelectorAll('details.klappe').forEach(function (d) {
-    try { if (localStorage.getItem(merker + d.id) === '1') { d.open = true; } } catch (e) {}
-    d.addEventListener('toggle', function () {
-      try { localStorage.setItem(merker + d.id, d.open ? '1' : '0'); } catch (e) {}
-      // Closed by hand: drop ?open=… so that a reload does not open it again.
-      var adresse = new URL(location.href);
-      if (!d.open && adresse.searchParams.get('open') === d.id) {
-        adresse.searchParams.delete('open');
-        history.replaceState(null, '', adresse.pathname + adresse.search);
-      }
-    });
-  });
-})();
-</script>
 
 <h2><?= th('class.participant_designs') ?></h2>
 <p class="gedaempft"><?= th('class.participant_designs_intro') ?></p>
@@ -319,13 +300,16 @@ kopf($klasse['name'], $wer);
 <p class="gedaempft"><?= th('class.nobody') ?></p>
 <?php endif; ?>
 <?php foreach ($teilnehmer as $t): $liste = entwuerfe_in(benutzer_ordner($t['kennung'])); ?>
-<section class="karte">
-  <div class="klasse-kopf">
-    <h2 style="margin: 0"><?= h($t['spitzname']) ?></h2>
-    <span class="gedaempft"><?= th('class.design_count', ['n' => count($liste)]) ?> · <?= th('teacher.last_login') ?>: <?= $t['zuletzt'] ? h(wann((int) strtotime($t['zuletzt'] . ' UTC'))) : th('teacher.never') ?></span>
-  </div>
+<details class="karte klappe" id="tn-<?= (int) $t['id'] ?>">
+  <summary>
+    <span class="pfeil" aria-hidden="true"></span>
+    <h2><?= h($t['spitzname']) ?></h2>
+    <span class="anzahl" title="<?= h(t('class.design_count', ['n' => count($liste)])) ?>"><?= count($liste) ?></span>
+    <span class="gedaempft klappe-info"><?= th('teacher.last_login') ?>: <?= $t['zuletzt'] ? h(wann((int) strtotime($t['zuletzt'] . ' UTC'))) : th('teacher.never') ?></span>
+  </summary>
+  <div class="klappe-inhalt">
   <?php if ($liste): ?>
-  <div class="kacheln">
+  <div class="kacheln" style="margin-top: 0">
     <?php foreach ($liste as $e):
         // Click opens the design in layerling (read-only copy for the teacher); the file stays downloadable.
         $oeffnen = editor_adresse($t['kennung'], $e);
@@ -344,9 +328,30 @@ kopf($klasse['name'], $wer);
     <?php endforeach; ?>
   </div>
   <?php else: ?>
-  <p class="gedaempft"><?= th('class.no_designs') ?></p>
+  <p class="gedaempft" style="margin: 0"><?= th('class.no_designs') ?></p>
   <?php endif; ?>
-</section>
+  </div>
+</details>
 <?php endforeach; ?>
+<script>
+// Starter designs, material and each participant's designs fold open and closed; each class remembers
+// that in this browser.
+// After an action the server opens its section (?open=…); the page stays at the top, where the message is.
+(function () {
+  var merker = 'classling.offen.<?= $klasseId ?>.';
+  document.querySelectorAll('details.klappe').forEach(function (d) {
+    try { if (localStorage.getItem(merker + d.id) === '1') { d.open = true; } } catch (e) {}
+    d.addEventListener('toggle', function () {
+      try { localStorage.setItem(merker + d.id, d.open ? '1' : '0'); } catch (e) {}
+      // Closed by hand: drop ?open=… so that a reload does not open it again.
+      var adresse = new URL(location.href);
+      if (!d.open && adresse.searchParams.get('open') === d.id) {
+        adresse.searchParams.delete('open');
+        history.replaceState(null, '', adresse.pathname + adresse.search);
+      }
+    });
+  });
+})();
+</script>
 <?php
 fuss();
