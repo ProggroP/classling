@@ -18,7 +18,9 @@ if [ "${1:-}" = "--editor" ] || [ ! -f "$ziel/index.html" ]; then
     mv "$ziel/store.php" "$hier/vendor/layerling-store.php"
     # The folder "store" next to store.php would be a second, unprotected storage: remove it.
     rm -rf "$ziel/store"
-    git -C /mnt/c/dev/layerling log -1 --format='layerling %h %ci' > "$hier/vendor/LAYERLING_VERSION.txt" 2>/dev/null || true
+    # The export lies inside the clone it was built in, so git there names the version.
+    tag="$(git -C "$export_dir" describe --tags 2>/dev/null || true)"
+    git -C "$export_dir" log -1 --format="layerling ${tag:+$tag }%h %ci" > "$hier/vendor/LAYERLING_VERSION.txt" 2>/dev/null || true
     echo "layerling built in: $(cat "$hier/vendor/LAYERLING_VERSION.txt" 2>/dev/null)"
 fi
 # Remove leftovers of older versions.

@@ -19,6 +19,11 @@ Access: host, user and target folder are in upload.ini (not in the repo):
     benutzer = ...
     ziel = /public_html/kurs
 The password is asked for on every run, or read from the environment variable KURS_FTP_PASSWORT.
+
+lib/config.local.php belongs to the server: it is sent only when the server has none, and never
+deleted, so an upload from a folder without it (an update bundle) leaves the server's settings alone.
+Entry files (*.html, sw.js) go last and deletions come after every upload, so an open browser never
+gets a page that names files not yet on the server, nor misses files the old page still names.
 """
 import calendar
 import configparser
@@ -31,6 +36,14 @@ import time
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 ORDNER = ["public", "lib", "vendor", "lang"]
+# Files the server keeps for itself (see above).
+NUR_SERVER = {"lib/config.local.php"}
+
+
+def einstieg_zuletzt(rel: str) -> tuple:
+    """Sort key: pages and the service worker after everything they load."""
+    name = posixpath.basename(rel)
+    return (name.endswith(".html") or name in ("sw.js", "manifest.webmanifest"), rel)
 
 
 def lokale_dateien(mit_check: bool) -> dict:
@@ -122,8 +135,9 @@ def main() -> None:
     print(f"Connected to {host}, target {ziel}. Comparing …")
     fern = entfernte_dateien(ftp, ziel)
 
-    neu = [p for p, werte in sorted(lokal.items()) if muss_hoch(werte, fern.get(p))]
-    weg = [p for p in sorted(fern) if p not in lokal] if loeschen else []
+    neu = sorted((p for p, werte in lokal.items()
+                  if (p not in fern if p in NUR_SERVER else muss_hoch(werte, fern.get(p)))), key=einstieg_zuletzt)
+    weg = [p for p in sorted(fern) if p not in lokal and p not in NUR_SERVER] if loeschen else []
     print(f"{len(lokal)} files here, {len(fern)} on the server: {len(neu)} to send"
           + (f", {len(weg)} to delete" if loeschen else ""))
     if probe:
