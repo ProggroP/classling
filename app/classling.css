@@ -173,6 +173,36 @@ details.klasse[open] .pfeil { transform: rotate(45deg); }
 .klasse-inhalt { padding: 16px 20px 20px; }
 .klasse-inhalt > .zeile:first-child { margin-top: 0; }
 
+/* Sections of the class page that fold open (starter designs, material) */
+details.klappe { padding: 0; scroll-margin-top: 80px; }
+details.klappe + details.klappe { margin-top: 16px; }
+details.klappe > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border-radius: 10px;
+}
+details.klappe > summary::-webkit-details-marker { display: none; }
+details.klappe > summary:hover { background: var(--tile); }
+details.klappe > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+details.klappe[open] > summary { border-bottom: 1px solid var(--border); border-radius: 10px 10px 0 0; }
+details.klappe > summary h2 { margin: 0; font-size: 19px; }
+details.klappe[open] .pfeil { transform: rotate(45deg); }
+.klappe-inhalt { padding: 16px 20px 20px; }
+.anzahl {
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--tile);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
 .raster {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -410,6 +440,9 @@ a.kachel:hover { background: #fff; box-shadow: var(--shadow); }
 
 select {
   flex: 1 1 220px;
+  /* Long design names in the options would otherwise make it wider than a phone. */
+  min-width: 0;
+  max-width: 100%;
   padding: 8px 10px;
   border: 1px solid var(--border-strong);
   border-radius: 6px;
@@ -429,7 +462,21 @@ input[type=file] { flex: 1 1 220px; font: inherit; font-size: 14px; }
   .topbar-actions > span { display: none; }
   .brand-name { font-size: 19px; }
   .klasse-kopf { flex-wrap: wrap; }
-  details.klasse > summary, .klasse-inhalt { padding-left: 14px; padding-right: 14px; }
+  details.klasse > summary, .klasse-inhalt, details.klappe > summary, .klappe-inhalt { padding-left: 14px; padding-right: 14px; }
+  /* Participants: name and last login in one line, the actions below them over the full width. */
+  table.teilnehmer thead { display: none; }
+  table.teilnehmer tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; border-bottom: 1px solid var(--border); }
+  table.teilnehmer td { border-bottom: none; }
+  table.teilnehmer td:first-child { overflow-wrap: anywhere; font-weight: 600; }
+  table.teilnehmer td.aktionen { grid-column: 1 / -1; padding-top: 0; text-align: left; white-space: normal; }
+  table.teilnehmer td.aktionen .knopf { padding-left: 0; }
+  details.umbenennen .zeile input[type=text] { flex: 1 1 8em; min-width: 0; }
+  /* Material: size and date under the file name. */
+  table.material tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; border-bottom: 1px solid var(--border); }
+  table.material tr:last-child { border-bottom: none; }
+  table.material td { border-bottom: none; }
+  table.material td:first-child { grid-column: 1 / -1; padding-bottom: 0; }
+  .code-anzeige { font-size: 16px; }
 }
 
 /* Login slips for printing (print.php): one below the other, dashed cutting lines between them. */

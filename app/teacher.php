@@ -266,7 +266,7 @@ kopf(t('teacher.title'), $wer);
   </form>
 
   <?php if ($tn): ?>
-  <table>
+  <table class="teilnehmer">
     <thead><tr><th><?= th('login.nickname') ?></th><th><?= th('teacher.last_login') ?></th><th></th></tr></thead>
     <tbody>
     <?php foreach ($tn as $t): $tid = (int) $t['id']; ?>

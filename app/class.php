@@ -18,6 +18,9 @@ if (!$klasse) {
 $klasseId = (int) $klasse['id'];
 $selbst = 'class.php?id=' . $klasseId;
 $fehler = null;
+$fehlerBereich = null;
+// Section to show open: the one an action came from (?open=…), or the one with an error.
+$offen = (string) ($_GET['open'] ?? '');
 
 $eigene = entwuerfe_in(benutzer_ordner($wer['kennung']));
 
@@ -73,6 +76,7 @@ function verteilen(int $klasseId, string $quelle, string $name): string
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_pruefen();
     $aktion = (string) ($_POST['aktion'] ?? '');
+    $fehlerBereich = str_starts_with($aktion, 'material_') ? 'material' : 'starters';
 
     if ($aktion === 'aus_ordner') {
         $gewaehlt = (string) ($_POST['entwurf'] ?? '');
@@ -88,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $quelle = benutzer_ordner($wer['kennung']) . ($treffer['unterordner'] !== '' ? DIRECTORY_SEPARATOR . $treffer['unterordner'] : '')
                 . DIRECTORY_SEPARATOR . $treffer['datei'];
             meldung(verteilen($klasseId, $quelle, sicherer_dateiname($treffer['datei'])));
-            umleiten($selbst);
+            umleiten($selbst . '&open=starters');
         }
     } elseif ($aktion === 'hochladen') {
         $datei = $_FILES['datei'] ?? null;
@@ -107,7 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $text = verteilen($klasseId, $tmp, $name);
             unlink($tmp);
             meldung($text);
-            umleiten($selbst);
+            umleiten($selbst . '&open=starters');
         }
     } elseif ($aktion === 'vorlage_weg') {
         $name = sicherer_dateiname((string) ($_POST['datei'] ?? ''));
@@ -119,7 +123,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             meldung(t('class.starter_removed'));
         }
-        umleiten($selbst);
+        umleiten($selbst . '&open=starters');
     } elseif ($aktion === 'material_hoch') {
         // Several files at once; a file of the same name is replaced.
         $d = $_FILES['dateien'] ?? null;
@@ -155,7 +159,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $fehler = implode(' ', $schlecht) . ($gut !== [] ? ' ' . t('material.uploaded', ['n' => count($gut)]) : '');
         } else {
             meldung(t('material.uploaded', ['n' => count($gut)]));
-            umleiten($selbst . '#material');
+            umleiten($selbst . '&open=material');
         }
     } elseif ($aktion === 'material_weg') {
         $pfad = material_pfad($klasseId, (string) ($_POST['datei'] ?? ''));
@@ -163,14 +167,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             unlink($pfad);
             meldung(t('material.removed', ['name' => basename($pfad)]));
         }
-        umleiten($selbst . '#material');
+        umleiten($selbst . '&open=material');
     } elseif ($aktion === 'nachreichen') {
         $n = 0;
         foreach (kennungen($klasseId) as $kennung) {
             $n += vorlagen_geben($klasseId, $kennung);
         }
         meldung($n > 0 ? t('class.resent', ['n' => $n]) : t('class.resent_none'));
-        umleiten($selbst);
+        umleiten($selbst . '&open=starters');
     } else {
         http_response_code(400);
         exit(t('error.unknown_action'));
@@ -207,9 +211,14 @@ kopf($klasse['name'], $wer);
 <div class="hinweis fehler"><?= h($fehler) ?></div>
 <?php endif; ?>
 
-<h2><?= th('class.starters') ?></h2>
-<section class="karte">
-  <p class="gedaempft"><?= th('class.starters_intro') ?></p>
+<details class="karte klappe" id="starters"<?= $offen === 'starters' || ($fehler !== null && $fehlerBereich === 'starters') ? ' open' : '' ?>>
+  <summary>
+    <span class="pfeil" aria-hidden="true"></span>
+    <h2><?= th('class.starters') ?></h2>
+    <span class="anzahl"><?= count($vorlagen) ?></span>
+  </summary>
+  <div class="klappe-inhalt">
+  <p class="gedaempft" style="margin-top: 0"><?= th('class.starters_intro') ?></p>
   <?php if ($vorlagen): ?>
   <div class="kacheln">
     <?php foreach ($vorlagen as $v): ?>
@@ -246,11 +255,17 @@ kopf($klasse['name'], $wer);
     <input type="file" id="datei" name="datei" accept=".lyl" required>
     <button class="knopf"><?= th('class.upload') ?></button>
   </form>
-</section>
+  </div>
+</details>
 
-<h2 id="material"><?= th('material.heading') ?></h2>
-<section class="karte">
-  <p class="gedaempft"><?= th('material.intro') ?></p>
+<details class="karte klappe" id="material"<?= $offen === 'material' || ($fehler !== null && $fehlerBereich === 'material') ? ' open' : '' ?>>
+  <summary>
+    <span class="pfeil" aria-hidden="true"></span>
+    <h2><?= th('material.heading') ?></h2>
+    <span class="anzahl"><?= count($material) ?></span>
+  </summary>
+  <div class="klappe-inhalt">
+  <p class="gedaempft" style="margin-top: 0"><?= th('material.intro') ?></p>
   <?php if ($material): ?>
   <table class="material">
     <?php foreach ($material as $m): ?>
@@ -276,7 +291,27 @@ kopf($klasse['name'], $wer);
     <button class="knopf haupt"><?= th('material.upload') ?></button>
     <span class="gedaempft"><?= th('material.limit', ['max' => ini_get('upload_max_filesize')]) ?></span>
   </form>
-</section>
+  </div>
+</details>
+<script>
+// Starter designs and material fold open and closed; each class remembers that in this browser.
+// After an action the server opens its section (?open=…); the page stays at the top, where the message is.
+(function () {
+  var merker = 'classling.offen.<?= $klasseId ?>.';
+  document.querySelectorAll('details.klappe').forEach(function (d) {
+    try { if (localStorage.getItem(merker + d.id) === '1') { d.open = true; } } catch (e) {}
+    d.addEventListener('toggle', function () {
+      try { localStorage.setItem(merker + d.id, d.open ? '1' : '0'); } catch (e) {}
+      // Closed by hand: drop ?open=… so that a reload does not open it again.
+      var adresse = new URL(location.href);
+      if (!d.open && adresse.searchParams.get('open') === d.id) {
+        adresse.searchParams.delete('open');
+        history.replaceState(null, '', adresse.pathname + adresse.search);
+      }
+    });
+  });
+})();
+</script>
 
 <h2><?= th('class.participant_designs') ?></h2>
 <p class="gedaempft"><?= th('class.participant_designs_intro') ?></p>
