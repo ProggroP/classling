@@ -30,6 +30,8 @@ pruefe "vendor/ not reachable"                          "403|404"  "$U/vendor/la
 pruefe "lang/ not reachable"                            "403|404"  "$U/lang/en.json"
 pruefe "lib/ not reachable"                             "403|404"  "$U/lib/config.php"
 pruefe "data/ not reachable"                           "403|404"  "$U/data/classling.sqlite"
+pruefe "course material refused without login"         "302"      "$U/class/material.php?class=1&file=x.pdf"
+pruefe "data/materials/ not reachable"                 "403|404"  "$U/data/materials/"
 pruefe "../lib not reachable through the path"          "400|403|404"  "$U/../lib/config.php" --path-as-is
 pruefe ".user.ini not readable"                         "403|404"  "$U/.user.ini"
 pruefe ".htaccess not readable"                         "403|404"  "$U/.htaccess"

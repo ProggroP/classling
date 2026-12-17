@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
+require_once dirname(__DIR__, 2) . '/lib/designs.php';
+require_once dirname(__DIR__, 2) . '/lib/material.php';
 
 $wer = lehrer_pflicht();
 $fehler = null;
@@ -156,6 +158,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'klasse_weg':
             $k = eigene_klasse($wer['id'], $klasseId);
             db()->prepare('DELETE FROM klasse WHERE id = ?')->execute([$k['id']]);
+            // SQLite may give a later class the same id again: it must not find this class's files.
+            ordner_entfernen(material_ordner((int) $k['id']));
+            ordner_entfernen(vorlagen_ordner((int) $k['id']));
             meldung(t('teacher.class_deleted', ['name' => $k['name']]));
             umleiten('teacher.php');
 

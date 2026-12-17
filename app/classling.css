@@ -500,3 +500,8 @@ body.editor-seite {
   border: 0;
   display: block;
 }
+
+/* Course material: a plain list of files, on the class page and the participants' start page. */
+table.material { margin-top: 0; }
+table.material td:first-child { overflow-wrap: anywhere; }
+table.material tr:last-child td { border-bottom: none; }

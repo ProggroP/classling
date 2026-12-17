@@ -9,6 +9,8 @@ used with the kind permission of layerling's author.
 
 - Teachers create classes with a short class code, add students by nickname (or let
   them join themselves), hand out starter designs and look at every student's work.
+- Course material per class: teachers upload files (PDFs, pictures, models, anything but
+  scripts), and only the students of that class see them on their start page.
 - Students log in with class code and nickname, no e-mail or password, and get their
   own server folder in layerling.
 - One click on a design opens it in layerling, for students their own and for teachers a
@@ -121,7 +123,7 @@ Open browsers pick up the new layerling version through its service worker by th
 `git pull`, `./build.sh`, `python3 upload.py --delete`. Changes to the database or the data
 folder are applied by the app itself on the first request.
 
-In both cases `data/` (database, designs, starters) is never uploaded or overwritten.
+In both cases `data/` (database, designs, starters, course material) is never uploaded or overwritten.
 
 ## Settings classling passes to layerling
 
@@ -160,7 +162,7 @@ design is picked on the "Server" tab as before. Teachers can still download each
 
 Everything worth keeping is in `data/` next to the web root: the database
 `classling.sqlite` (classes, participants, teacher accounts) and the designs in
-`designs/` and `starters/`. `sessions/` and `.thumbnails/` folders can be left out;
+`designs/` and `starters/`, the course material in `materials/`. `sessions/` and `.thumbnails/` folders can be left out;
 layerling recreates thumbnails when a design is saved. Copy `classling.sqlite` together
 with any `classling.sqlite-wal` / `-shm` files, ideally when nobody is working (e.g. at
 night). To restore, put the folder back and make it writable for PHP.

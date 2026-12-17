@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
 require_once dirname(__DIR__, 2) . '/lib/designs.php';
+require_once dirname(__DIR__, 2) . '/lib/material.php';
 
 $wer = lehrer_pflicht();
 
@@ -119,6 +120,50 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             meldung(t('class.starter_removed'));
         }
         umleiten($selbst);
+    } elseif ($aktion === 'material_hoch') {
+        // Several files at once; a file of the same name is replaced.
+        $d = $_FILES['dateien'] ?? null;
+        $namen = is_array($d) && is_array($d['name'] ?? null) ? $d['name'] : [];
+        $gut = [];
+        $schlecht = [];
+        foreach ($namen as $i => $roh) {
+            $fehlerCode = (int) ($d['error'][$i] ?? UPLOAD_ERR_NO_FILE);
+            if ($fehlerCode === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $name = material_dateiname((string) $roh);
+            if ($fehlerCode !== UPLOAD_ERR_OK) {
+                $schlecht[] = t('material.too_large', ['name' => (string) $roh, 'max' => ini_get('upload_max_filesize')]);
+            } elseif ($name === null) {
+                $schlecht[] = t('material.not_allowed', ['name' => (string) $roh]);
+            } else {
+                $ordner = material_ordner($klasseId);
+                if (!is_dir($ordner)) {
+                    mkdir($ordner, 0770, true);
+                }
+                if (move_uploaded_file((string) $d['tmp_name'][$i], $ordner . DIRECTORY_SEPARATOR . $name)) {
+                    $gut[] = $name;
+                } else {
+                    $schlecht[] = t('material.too_large', ['name' => (string) $roh, 'max' => ini_get('upload_max_filesize')]);
+                }
+            }
+        }
+        if ($gut === [] && $schlecht === []) {
+            // Nothing arrived at all: usually the whole request was larger than post_max_size.
+            $fehler = t('material.nothing', ['max' => ini_get('post_max_size')]);
+        } elseif ($schlecht !== []) {
+            $fehler = implode(' ', $schlecht) . ($gut !== [] ? ' ' . t('material.uploaded', ['n' => count($gut)]) : '');
+        } else {
+            meldung(t('material.uploaded', ['n' => count($gut)]));
+            umleiten($selbst . '#material');
+        }
+    } elseif ($aktion === 'material_weg') {
+        $pfad = material_pfad($klasseId, (string) ($_POST['datei'] ?? ''));
+        if ($pfad !== null) {
+            unlink($pfad);
+            meldung(t('material.removed', ['name' => basename($pfad)]));
+        }
+        umleiten($selbst . '#material');
     } elseif ($aktion === 'nachreichen') {
         $n = 0;
         foreach (kennungen($klasseId) as $kennung) {
@@ -136,6 +181,7 @@ $stmt = db()->prepare('SELECT id, spitzname, kennung, zuletzt FROM teilnehmer WH
 $stmt->execute([$klasseId]);
 $teilnehmer = $stmt->fetchAll();
 $vorlagen = vorlagen($klasseId);
+$material = material_liste($klasseId);
 
 /**
  * Preview of a starter design. The starters folder is not reachable through store.php, so the (small) PNG is
@@ -199,6 +245,36 @@ kopf($klasse['name'], $wer);
     <label for="datei" style="margin: 0"><?= th('class.or_upload') ?></label>
     <input type="file" id="datei" name="datei" accept=".lyl" required>
     <button class="knopf"><?= th('class.upload') ?></button>
+  </form>
+</section>
+
+<h2 id="material"><?= th('material.heading') ?></h2>
+<section class="karte">
+  <p class="gedaempft"><?= th('material.intro') ?></p>
+  <?php if ($material): ?>
+  <table class="material">
+    <?php foreach ($material as $m): ?>
+    <tr>
+      <td><a href="<?= h(material_adresse($klasseId, $m['datei'])) ?>"><?= h($m['datei']) ?></a></td>
+      <td class="gedaempft"><?= h(groesse_text($m['groesse'])) ?></td>
+      <td class="gedaempft"><?= h(wann($m['geaendert'])) ?></td>
+      <td style="text-align: right">
+        <form method="post" onsubmit="return confirm(<?= h((string) json_encode(t('material.remove_confirm', ['name' => $m['datei']]), JSON_UNESCAPED_UNICODE)) ?>)">
+          <?= csrf_feld() ?><input type="hidden" name="aktion" value="material_weg"><input type="hidden" name="klasse" value="<?= $klasseId ?>">
+          <input type="hidden" name="datei" value="<?= h($m['datei']) ?>"><button class="knopf leise gefahr"><?= th('teacher.remove') ?></button>
+        </form>
+      </td>
+    </tr>
+    <?php endforeach; ?>
+  </table>
+  <?php else: ?>
+  <p class="gedaempft"><?= th('material.none_yet') ?></p>
+  <?php endif; ?>
+  <form method="post" enctype="multipart/form-data" class="zeile" style="margin-top: 16px">
+    <?= csrf_feld() ?><input type="hidden" name="aktion" value="material_hoch"><input type="hidden" name="klasse" value="<?= $klasseId ?>">
+    <input type="file" id="dateien" name="dateien[]" multiple required aria-label="<?= h(t('material.choose')) ?>">
+    <button class="knopf haupt"><?= th('material.upload') ?></button>
+    <span class="gedaempft"><?= th('material.limit', ['max' => ini_get('upload_max_filesize')]) ?></span>
   </form>
 </section>
 

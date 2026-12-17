@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
 require_once dirname(__DIR__, 2) . '/lib/designs.php';
+require_once dirname(__DIR__, 2) . '/lib/material.php';
 
 $anzahlLehrer = (int) db()->query('SELECT COUNT(*) FROM lehrer')->fetchColumn();
 if ($anzahlLehrer === 0) {
@@ -44,6 +45,19 @@ if ($wer !== null) {
   <?= kachel($e, $e['vorschau'] ? store_adresse(null, $e, true) : null, editor_adresse(null, $e),
       h(wann($e['geaendert'])) . ($e['unterordner'] !== '' ? ' · ' . h($e['unterordner']) : ''), t('class.open', ['name' => $e['name']])) ?>
   <?php endforeach; ?>
+</div>
+<?php endif; ?>
+<?php $material = material_liste($wer['klasse_id']); if ($material): ?>
+<h2 id="material"><?= th('material.heading') ?></h2>
+<div class="karte">
+  <table class="material">
+    <?php foreach ($material as $m): ?>
+    <tr>
+      <td><a href="<?= h(material_adresse($wer['klasse_id'], $m['datei'])) ?>"><?= h($m['datei']) ?></a></td>
+      <td class="gedaempft"><?= h(groesse_text($m['groesse'])) ?></td>
+    </tr>
+    <?php endforeach; ?>
+  </table>
 </div>
 <?php endif; ?>
 <div class="hinweis" style="margin-top: 16px"><?= th('student.logout_hint', ['address' => ($_SERVER['HTTP_HOST'] ?? '') . KURS_APP_PFAD]) ?></div>
