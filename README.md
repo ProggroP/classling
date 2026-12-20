@@ -62,8 +62,8 @@ address, classling runs under `/class/` next to it. The folder above the web roo
 be writable for PHP (for `data/`).
 
 1. **Build layerling's static export** in a clone of
-   [henmedia/layerling](https://github.com/henmedia/layerling) (`node scripts/build-static-export.mjs`,
-   see layerling's README). The result is in `apps/web/.next-export/`.
+   [henmedia/layerling](https://github.com/henmedia/layerling) (`NEXT_PUBLIC_ANNOUNCEMENTS=off node scripts/build-static-export.mjs`,
+   see layerling's README; the variable keeps layerling's announcements off the start page). The result is in `apps/web/.next-export/`.
 2. **Assemble the web root** (bash, e.g. WSL or Linux):
 
    ```sh
@@ -110,7 +110,8 @@ described at the top of each file.
    for changes to `store.php`, `LAYERLING_USER_HEADER`, `LAYERLING_TEACHERS`,
    `LAYERLING_EMBED_HOST_ORIGINS`, the embedding messages or the localStorage keys listed
    below: classling depends on exactly these.
-2. Pull and build the static export in your layerling clone as in step 1 above.
+2. Pull and build the static export in your layerling clone as in step 1 above, with
+   `NEXT_PUBLIC_ANNOUNCEMENTS=off` (see [Settings classling passes to layerling](#settings-classling-passes-to-layerling)).
 3. Run `./build.sh --editor /path/to/layerling/apps/web/.next-export`. Do not copy the
    export over `public/` by hand: `build.sh` moves layerling's `store.php` out of the web
    root, and only then is every save checked by classling's wrapper.
@@ -159,6 +160,14 @@ localStorage keys (same origin) before it opens layerling:
 | `layerling.language` | class or user language | only when layerling knows it and the user has not picked another one in layerling |
 | `layerling.installHintDismissed` | `1` | no "install as app" hint: the app would start without sign-in on classroom computers |
 | `layerling.persistentStorageAsked` | `1` | no "store data persistently?" prompt in Firefox: the server copy is the one that counts |
+| `layerling.welcomeHidden` | `1` | no welcome guide on every start (still reachable through layerling's footer) |
+| `layerling.tabletHintDismissed` | `1` | no tablet hint |
+| `layerling.updateCheck` | the running version, now | no "a newer version is available": users cannot update the server; only when `build.sh` recorded the version |
+
+Announcements on layerling's start page (such as live streams) are switched off when the
+export is built: `NEXT_PUBLIC_ANNOUNCEMENTS=off node scripts/build-static-export.mjs`. The notice
+"a new version of layerling is here, save and reload" stays on purpose: it comes once after an
+update and keeps an open page from mixing old and new code.
 
 If layerling ever renames one of these, the matching line in `layerling_vorbereiten_js()`
 in `lib/layout.php` needs to follow.

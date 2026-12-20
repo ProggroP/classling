@@ -109,9 +109,25 @@ function layerling_vorbereiten_js(): string
 {
     // Pass the language on to layerling, if layerling knows it.
     $sprache = (string) json_encode(in_array(sprache(), LAYERLING_SPRACHEN, true) ? sprache() : null);
+    // The layerling version this server runs (from the build), for the update check below.
+    $version = (string) json_encode(build_version('layerling'));
     return <<<JS
 try {
   localStorage.setItem("layerling.newDesignsOnServer", "1");
+  // No welcome guide and no tablet hint on every start: in class the teacher explains, and on shared computers
+  // every new browser profile would show them again. The guide stays reachable through layerling's footer.
+  localStorage.setItem("layerling.welcomeHidden", "1");
+  localStorage.setItem("layerling.tabletHintDismissed", "1");
+  // No "a newer version of layerling is available": participants and teachers cannot update the server, it
+  // follows by itself. layerling keeps the result of its check for an hour; we leave it the answer "you are
+  // up to date" with every start. Only when the build named the version (vendor/LAYERLING_VERSION.txt).
+  var version = {$version};
+  if (version) {
+    localStorage.setItem("layerling.updateCheck", JSON.stringify({
+      timestamp: Date.now(), latestVersion: version,
+      releaseUrl: "https://github.com/henmedia/layerling/releases"
+    }));
+  }
   // No "Install as app": the app would start without login and stay behind on classroom computers.
   localStorage.setItem("layerling.installHintDismissed", "1");
   // No "keep data persistently?" prompt in Firefox: the design that counts is on the server, the browser copy is

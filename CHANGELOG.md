@@ -17,6 +17,10 @@ whose notes are the section below. How to make one: [README, Releases](README.md
 - Starter designs can wait for a class date too: they are handed out to every participant when
   the date begins (on the first request from then on), including those who joined meanwhile.
 - A date that files are still waiting for cannot be removed.
+
+### Changed
+- layerling opens without its welcome guide, tablet hint and "newer version available" notice.
+  Announcements are switched off when the export is built (`NEXT_PUBLIC_ANNOUNCEMENTS=off`).
 - The page footer and the self-test show the classling and layerling versions of the build.
   `build.sh` records classling's from the git tag (`vendor/CLASSLING_VERSION.txt`).
 - This changelog, and a workflow that turns a pushed tag `vX.Y.Z` into a GitHub release.
