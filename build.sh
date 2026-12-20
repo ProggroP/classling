@@ -23,6 +23,10 @@ if [ "${1:-}" = "--editor" ] || [ ! -f "$ziel/index.html" ]; then
     git -C "$export_dir" log -1 --format="layerling ${tag:+$tag }%h %ci" > "$hier/vendor/LAYERLING_VERSION.txt" 2>/dev/null || true
     echo "layerling built in: $(cat "$hier/vendor/LAYERLING_VERSION.txt" 2>/dev/null)"
 fi
+# Our own version: the release tag, or tag + commits since + hash when built between releases.
+c_version="$(git -C "$hier" describe --tags --match 'v[0-9]*' --dirty 2>/dev/null || true)"
+git -C "$hier" log -1 --format="classling ${c_version:+$c_version }%h %ci" > "$hier/vendor/CLASSLING_VERSION.txt" 2>/dev/null || true
+echo "classling version: ${c_version:-unknown}"
 # Remove leftovers of older versions.
 rm -f "$ziel/store-layerling.php" "$ziel/LAYERLING_VERSION.txt"
 [ -f "$hier/vendor/layerling-store.php" ] || { echo "vendor/layerling-store.php missing: run ./build.sh --editor" >&2; exit 1; }

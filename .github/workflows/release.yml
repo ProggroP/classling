@@ -1,0 +1,41 @@
+name: Release
+
+# A pushed tag vX.Y.Z becomes a GitHub release, with its section of CHANGELOG.md as the notes.
+# Tags with a suffix (v1.1.0-rc.1) become pre-releases, which deployments do not pick up.
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PHP syntax
+        run: for f in app/*.php lib/*.php tools/*.php; do php -l "$f" > /dev/null || exit 1; done
+      - name: Translations
+        run: php tools/i18n-check.php
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          # The lines between "## [x.y.z]" and the next "## [" heading.
+          awk -v v="$version" '
+            /^## \[/ { drin = (index($0, "## [" v "]") == 1); next }
+            /^\[[^]]+\]: / { next }
+            drin' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "CHANGELOG.md has no section \"## [$version]\": move the Unreleased entries there first." >&2
+            exit 1
+          fi
+          cat notes.md
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=(--verify-tag --title "classling ${GITHUB_REF_NAME#v}" --notes-file notes.md)
+          case "$GITHUB_REF_NAME" in *-*) flags+=(--prerelease) ;; *) flags+=(--latest) ;; esac
+          gh release create "$GITHUB_REF_NAME" "${flags[@]}"

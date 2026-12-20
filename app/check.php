@@ -4,6 +4,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/lib/config.php';
+require_once dirname(__DIR__, 2) . '/lib/version.php';
 
 $pruefungen = [];
 $ok = static function (string $was, bool $erfuellt, string $hinweis = '') use (&$pruefungen): void {
@@ -16,6 +17,7 @@ $ok('Sessions (session)', extension_loaded('session'));
 $ok('ZipArchive (optional)', true, class_exists('ZipArchive')
     ? 'present: uploaded .lyl files are checked thoroughly'
     : 'missing: uploaded .lyl files are only recognised by their ZIP signature, as in layerling itself');
+$ok('Versions', true, build_versionen() ?: 'not recorded: run ./build.sh');
 $ok('layerling-store.php outside the web root', is_file(dirname(__DIR__, 2) . '/vendor/layerling-store.php'));
 
 $daten = KURS_DATEN;

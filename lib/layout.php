@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/session.php';
+require_once __DIR__ . '/version.php';
 
 const KURS_NAME = 'classling';
 
@@ -62,6 +63,7 @@ function fuss(): void
 <footer class="fuss">
   <?= sprachwahl() ?>
   <p><?= str_replace('{layerling}', '<a href="https://github.com/henmedia/layerling">layerling</a>', th('footer.credit', ['app' => KURS_NAME])) ?></p>
+  <?php if (($versionen = build_versionen()) !== ''): ?><p class="versionen"><?= h($versionen) ?></p><?php endif; ?>
 </footer>
 </main>
 </body>

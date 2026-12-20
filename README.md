@@ -120,10 +120,31 @@ Open browsers pick up the new layerling version through its service worker by th
 
 **A new classling version**
 
-`git pull`, `./build.sh`, `python3 upload.py --delete`. Changes to the database or the data
-folder are applied by the app itself on the first request.
+Use a release, not whatever is on `main`: `git fetch --tags`, `git checkout vX.Y.Z` (the newest
+under [Releases](https://github.com/ProggroP/classling/releases)), `./build.sh`,
+`python3 upload.py --delete`. Read its section in [CHANGELOG.md](CHANGELOG.md) first: a new
+major version names the manual steps it needs. Changes to the database or the data folder are
+applied by the app itself on the first request.
 
 In both cases `data/` (database, designs, starters, course material) is never uploaded or overwritten.
+
+## Releases
+
+`main` is where development happens and may be unfinished; what runs on a server should be a
+release. Releases are git tags `vX.Y.Z` following [Semantic Versioning](https://semver.org/),
+each with a GitHub release and a section in [CHANGELOG.md](CHANGELOG.md). The footer of every
+page and the self-test show which classling and layerling versions a server runs.
+
+To make a release:
+
+1. Under `## [Unreleased]` in `CHANGELOG.md`, every change since the last release is listed.
+   Rename that heading to `## [X.Y.Z] - YYYY-MM-DD`, put an empty `## [Unreleased]` above it
+   and update the compare links at the bottom.
+2. Commit, then `git tag -a vX.Y.Z -m "classling X.Y.Z"` and `git push origin main vX.Y.Z`.
+3. The workflow `release.yml` checks the code and creates the GitHub release with that
+   changelog section as its notes. A tag with a suffix (`v1.1.0-rc.1`) becomes a pre-release.
+
+Larger features can live on a branch until they are ready; `main` should stay releasable.
 
 ## Settings classling passes to layerling
 

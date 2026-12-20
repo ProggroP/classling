@@ -380,6 +380,7 @@ td form { display: inline; margin: 0; }
   text-align: center;
 }
 .fuss p { margin: 8px 0 0; }
+.fuss .versionen { font-size: 11px; opacity: .8; }
 select.schmal { flex: 0 1 auto; width: auto; }
 .sprachwahl { display: inline-flex; align-items: center; gap: 8px; }
 .sprachwahl label { display: inline; margin: 0; color: var(--text-muted); font-weight: normal; }

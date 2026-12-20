@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to classling. Versions follow [Semantic Versioning](https://semver.org/):
+a new major version when an update needs more than `./build.sh` and an upload (manual steps,
+a newer PHP, a newer layerling), a minor version for new features, a patch version for fixes.
+
+Each release is a git tag `vX.Y.Z` with a [GitHub release](https://github.com/ProggroP/classling/releases)
+whose notes are the section below. How to make one: [README, Releases](README.md#releases).
+
+## [Unreleased]
+
+### Added
+- The page footer and the self-test show the classling and layerling versions of the build.
+  `build.sh` records classling's from the git tag (`vendor/CLASSLING_VERSION.txt`).
+- This changelog, and a workflow that turns a pushed tag `vX.Y.Z` into a GitHub release.
+
+## [1.0.0] - 2026-12-17
+
+First numbered release: the version that had been running on a course server since
+December 2026. Tested with layerling 1.204.0 and 1.207.0.
+
+- Teachers create classes with a short class code, add students by nickname or let them join
+  themselves, hand out starter designs and look at every student's work.
+- Course material per class: files that only the students of that class see.
+- Students log in with class code and nickname, no e-mail or password, and get their own
+  server folder in layerling, named after class and nickname.
+- One click on a design opens it in layerling (embedding messages `layerling:open` and
+  `layerling:saved`, layerling 1.204.0 or newer).
+- Login slips to print and cut, twelve to a page.
+- Plain PHP shared hosting (PHP ≥ 8.1, SQLite), English and German.
+
+[Unreleased]: https://github.com/ProggroP/classling/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ProggroP/classling/releases/tag/v1.0.0
