@@ -18,6 +18,8 @@ used with the kind permission of layerling's author.
 - One click on a design opens it in layerling, for students their own and for teachers a
   read-only copy of a student's (needs a layerling with the embedding messages
   `layerling:open` and `layerling:saved`, see [Opening designs with one click](#opening-designs-with-one-click)).
+- Per class, layerling in its simple mode (fewer tools, larger buttons) or with all features,
+  through layerling's editor profiles.
 - Login slips to print and cut: class code and nickname for every student, twelve to a page.
 - Runs on plain PHP shared hosting (PHP ≥ 8.1, SQLite), no reverse proxy, no Docker.
 - English and German, more languages through a pull request (see [Translations](#translations)).
@@ -35,7 +37,9 @@ layerling's `store.php` supports per-user folders via `LAYERLING_USER_HEADER` an
 read-only "Students" folder for teachers via `LAYERLING_TEACHERS`. Instead of a reverse
 proxy, `app/store.php` wraps the original: it checks the PHP session, sets both
 variables and the user header, and then includes layerling's `store.php`, which lives
-outside the web root in `vendor/`.
+outside the web root in `vendor/`. Likewise `server/index.php` (built to `public/index.php`)
+serves layerling's start page with the editor profile of the participant's class in its head,
+as layerling's README describes for hosts that generate the HTML themselves.
 
 Each user gets a folder `.users/<name>` in layerling's shared projects folder: teachers
 `teacher-<username>`, participants `<class name>-<nickname>`. layerling lists the folders
@@ -44,7 +48,7 @@ and month (`2027-03 3D printing`) sort by date. Renaming a class or a nickname r
 the folders too.
 
 ```
-public/            web root (built, not in git): layerling export + our store.php
+public/            web root (built, not in git): layerling export + our store.php and index.php
 public/class/      the class management app (copied from app/)
 lib/               shared PHP (config, DB, session, layout), outside the web root
 vendor/            layerling's original store.php (built, not in git)

@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
 require_once dirname(__DIR__, 2) . '/lib/designs.php';
 require_once dirname(__DIR__, 2) . '/lib/material.php';
+require_once dirname(__DIR__, 2) . '/lib/profil.php';
 
 $wer = lehrer_pflicht();
 $fehler = null;
@@ -148,6 +149,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             umleiten('teacher.php#class-' . $k['id']);
 
+        case 'editor':
+            $k = eigene_klasse($wer['id'], $klasseId);
+            $modus = (string) ($_POST['editor_modus'] ?? '');
+            $extra = isset($_POST['editor_extra']) ? profil_extra_pruefen((string) $_POST['editor_extra']) : $k['editor_extra'];
+            if (!in_array($modus, EDITOR_MODI, true)) {
+                $modus = $k['editor_modus'];
+            }
+            if (is_array($extra)) {
+                $fehler = $extra[0];
+                $fehlerKlasse = (int) $k['id'];
+                break;
+            }
+            db()->prepare('UPDATE klasse SET editor_modus = ?, editor_extra = ? WHERE id = ?')->execute([$modus, $extra, $k['id']]);
+            meldung(t('profile.saved', ['name' => $k['name']]));
+            umleiten('teacher.php#class-' . $k['id']);
+
         case 'code_neu':
             $k = eigene_klasse($wer['id'], $klasseId);
             $code = neuer_klassencode();
@@ -253,6 +270,28 @@ kopf(t('teacher.title'), $wer);
     <span class="gedaempft"><?= th('teacher.class_language_hint') ?></span>
   </form>
   <?php endif; ?>
+
+  <form method="post" class="zeile" style="margin-top: 12px">
+    <?= csrf_feld() ?><input type="hidden" name="aktion" value="editor"><input type="hidden" name="klasse" value="<?= $kid ?>">
+    <label for="editor-<?= $kid ?>" style="margin: 0"><?= th('profile.label') ?></label>
+    <select id="editor-<?= $kid ?>" name="editor_modus" class="schmal" onchange="this.form.submit()">
+      <?php foreach (['' => 'profile.mode_browser', 'simple' => 'profile.mode_simple', 'full' => 'profile.mode_full'] as $wert => $text): ?>
+      <option value="<?= h($wert) ?>"<?= $wert === $k['editor_modus'] ? ' selected' : '' ?>><?= th($text) ?></option>
+      <?php endforeach; ?>
+    </select>
+    <noscript><button class="knopf"><?= th('common.save') ?></button></noscript>
+    <span class="gedaempft"><?= th('profile.hint') ?></span>
+  </form>
+  <details class="umbenennen profil"<?= $fehler !== null && $fehlerKlasse === $kid && isset($_POST['editor_extra']) ? ' open' : '' ?>>
+    <summary class="knopf leise"><?= th('profile.tools') ?><?= $k['editor_extra'] !== '' ? ' ✓' : '' ?></summary>
+    <form method="post">
+      <?= csrf_feld() ?><input type="hidden" name="aktion" value="editor"><input type="hidden" name="klasse" value="<?= $kid ?>">
+      <input type="hidden" name="editor_modus" value="<?= h($k['editor_modus']) ?>">
+      <p class="gedaempft"><?= th('profile.tools_hint') ?> <a href="https://github.com/henmedia/layerling#editor-profiles" target="_blank" rel="noopener"><?= th('profile.tools_docs') ?></a></p>
+      <textarea name="editor_extra" rows="7" class="profil-json" spellcheck="false" placeholder="<?= h('{"tools": {"lid": {"visible": false}, "print-check": {"visible": true}}}') ?>"><?= h(isset($_POST['editor_extra']) && $fehlerKlasse === $kid ? (string) $_POST['editor_extra'] : $k['editor_extra']) ?></textarea>
+      <button class="knopf"><?= th('common.save') ?></button>
+    </form>
+  </details>
 
   <form method="post">
     <?= csrf_feld() ?>

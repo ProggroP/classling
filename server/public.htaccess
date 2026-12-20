@@ -2,6 +2,9 @@
 
 Options -Indexes
 
+# Start page through index.php (puts in the editor profile of the participant's class), not index.html directly.
+DirectoryIndex index.php index.html
+
 # Without a session cookie, go to the login page instead of a layerling that may not save.
 # (If the service worker has the start page cached already, the request does not get here;
 #  then layerling says "Please log in first." at the server folder.)
@@ -12,14 +15,18 @@ Options -Indexes
     RewriteRule ^klasse/(index|lehrer|klasse|einrichten)\.php$ /class/ [R=301,L]
     RewriteCond %{HTTP_COOKIE} !(^|;\s*)classling=
     RewriteRule ^(index\.html)?$ /class/ [R=302,L]
+    RewriteRule ^index\.html$ /index.php [L]
 </IfModule>
 
-# Only our two PHP entry points run: store.php at the root and everything under /class/.
+# Only our PHP entry points run: store.php and index.php at the root and everything under /class/.
 # Any other .php in the web root (e.g. from a future layerling export) stays locked.
 <FilesMatch "\.php$">
     Require all denied
 </FilesMatch>
 <Files "store.php">
+    Require all granted
+</Files>
+<Files "index.php">
     Require all granted
 </Files>
 

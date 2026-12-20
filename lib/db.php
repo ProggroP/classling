@@ -81,6 +81,11 @@ function schema_anlegen(PDO $pdo): void
     if (!in_array('sprache', $spalten, true)) {
         $pdo->exec("ALTER TABLE klasse ADD COLUMN sprache TEXT NOT NULL DEFAULT 'en'");
     }
+    if (!in_array('editor_modus', $spalten, true)) {
+        // Editor profile of the class (lib/profil.php): '' = as the browser chose, 'simple' or 'full'; extra = JSON.
+        $pdo->exec("ALTER TABLE klasse ADD COLUMN editor_modus TEXT NOT NULL DEFAULT ''");
+        $pdo->exec("ALTER TABLE klasse ADD COLUMN editor_extra TEXT NOT NULL DEFAULT ''");
+    }
 }
 
 /*

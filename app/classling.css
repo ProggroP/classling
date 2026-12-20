@@ -388,6 +388,10 @@ table.termine tr:last-child td { border-bottom: none; }
 .termin-form input[type=date], .termin-form input[type=time] { width: auto; flex: 0 0 auto; }
 .termin-liste { margin: 0; padding-left: 1.2em; }
 .termin-liste li { margin: 4px 0; }
+details.umbenennen.profil { display: block; }
+details.umbenennen.profil form { display: block; max-width: 44em; }
+details.umbenennen.profil p { margin: 4px 0 8px; }
+textarea.profil-json { display: block; width: 100%; box-sizing: border-box; font-family: ui-monospace, Consolas, monospace; font-size: 13px; margin-bottom: 8px; }
 .fuss .versionen { font-size: 11px; opacity: .8; }
 select.schmal { flex: 0 1 auto; width: auto; }
 .sprachwahl { display: inline-flex; align-items: center; gap: 8px; }

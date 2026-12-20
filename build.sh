@@ -32,6 +32,7 @@ rm -f "$ziel/store-layerling.php" "$ziel/LAYERLING_VERSION.txt"
 [ -f "$hier/vendor/layerling-store.php" ] || { echo "vendor/layerling-store.php missing: run ./build.sh --editor" >&2; exit 1; }
 
 cp "$hier/app/store.php" "$ziel/store.php"
+cp "$hier/server/index.php" "$ziel/index.php"
 cp "$hier/server/public.htaccess" "$ziel/.htaccess"
 cp "$hier/server/user.ini" "$ziel/.user.ini"
 rm -rf "$ziel/class" "$ziel/klasse"
@@ -50,7 +51,7 @@ for d in lib data vendor lang; do
 done
 
 php "$hier/tools/i18n-check.php" | tail -1
-for f in "$ziel/store.php" "$ziel"/class/*.php "$hier"/lib/*.php; do
+for f in "$ziel/store.php" "$ziel/index.php" "$ziel"/class/*.php "$hier"/lib/*.php; do
     php -l "$f" > /dev/null || exit 1
 done
 echo "App built, PHP syntax OK."

@@ -17,6 +17,10 @@ whose notes are the section below. How to make one: [README, Releases](README.md
 - Starter designs can wait for a class date too: they are handed out to every participant when
   the date begins (on the first request from then on), including those who joined meanwhile.
 - A date that files are still waiting for cannot be removed.
+- Editor profile per class: teachers choose whether their participants get layerling's simple
+  mode, all features, or what the browser chose, and can show or hide single tools (JSON as in
+  layerling's editor profiles). layerling's start page is now served by `index.php`, which puts
+  in the profile of the participant's class; `public.htaccess` prefers it to `index.html`.
 
 ### Changed
 - layerling opens without its welcome guide, tablet hint and "newer version available" notice.
