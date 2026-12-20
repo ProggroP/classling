@@ -1,5 +1,5 @@
 <?php
-// SQLite database: teachers, classes, participants, login attempts.
+// SQLite database: teachers, classes, participants, login attempts, class dates and releases.
 declare(strict_types=1);
 
 require_once __DIR__ . '/config.php';
@@ -60,6 +60,21 @@ function schema_anlegen(PDO $pdo): void
             zeit INTEGER NOT NULL
         );
         CREATE INDEX IF NOT EXISTS anmeldeversuch_ip ON anmeldeversuch (ip, zeit);
+        CREATE TABLE IF NOT EXISTS termin (
+            id        INTEGER PRIMARY KEY,
+            klasse_id INTEGER NOT NULL REFERENCES klasse(id) ON DELETE CASCADE,
+            datum     TEXT NOT NULL,
+            beginn    TEXT NOT NULL,
+            ende      TEXT
+        );
+        CREATE INDEX IF NOT EXISTS termin_klasse ON termin (klasse_id, datum, beginn);
+        CREATE TABLE IF NOT EXISTS freigabe (
+            klasse_id INTEGER NOT NULL REFERENCES klasse(id) ON DELETE CASCADE,
+            art       TEXT NOT NULL,
+            datei     TEXT NOT NULL,
+            termin_id INTEGER NOT NULL REFERENCES termin(id) ON DELETE CASCADE,
+            PRIMARY KEY (klasse_id, art, datei)
+        );
         SQL);
     // Columns added later: upgrade existing databases.
     $spalten = array_column($pdo->query('PRAGMA table_info(klasse)')->fetchAll(), 'name');

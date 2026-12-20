@@ -42,6 +42,12 @@ foreach (array_keys($_SERVER) as $key) {
 }
 $_SERVER[$schluessel] = $wer['kennung'];
 
+// Starter designs waiting for a class date arrive with the first request from then on.
+if ($wer['rolle'] !== 'lehrer') {
+    require_once dirname(__DIR__) . '/lib/termine.php';
+    faellige_vorlagen_verteilen((int) $wer['klasse_id']);
+}
+
 if (!is_dir(KURS_ENTWUERFE)) {
     mkdir(KURS_ENTWUERFE, 0770, true);
 }

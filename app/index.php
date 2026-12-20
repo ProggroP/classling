@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__, 2) . '/lib/layout.php';
 require_once dirname(__DIR__, 2) . '/lib/designs.php';
 require_once dirname(__DIR__, 2) . '/lib/material.php';
+require_once dirname(__DIR__, 2) . '/lib/termine.php';
 
 $anzahlLehrer = (int) db()->query('SELECT COUNT(*) FROM lehrer')->fetchColumn();
 if ($anzahlLehrer === 0) {
@@ -17,6 +18,7 @@ if ($wer !== null && $wer['rolle'] === 'lehrer') {
 }
 if ($wer !== null) {
     // Participants' start page: from here they go to layerling, change their nickname and log out.
+    faellige_vorlagen_verteilen($wer['klasse_id']);
     $fehler = null;
     $neuerName = '';
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aktion'] ?? '') === 'umbenennen') {
@@ -47,7 +49,17 @@ if ($wer !== null) {
   <?php endforeach; ?>
 </div>
 <?php endif; ?>
-<?php $material = material_liste($wer['klasse_id']); if ($material): ?>
+<?php $kommend = array_slice(kommende_termine($wer['klasse_id']), 0, 5); if ($kommend): ?>
+<h2 id="dates"><?= th('dates.student_heading') ?></h2>
+<div class="karte">
+  <ul class="termin-liste">
+    <?php foreach ($kommend as $t): ?>
+    <li><?= h(termin_text($t)) ?></li>
+    <?php endforeach; ?>
+  </ul>
+</div>
+<?php endif; ?>
+<?php $material = material_sichtbar($wer['klasse_id']); if ($material): ?>
 <h2 id="material"><?= th('material.heading') ?></h2>
 <div class="karte">
   <table class="material">

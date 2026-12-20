@@ -202,11 +202,19 @@ function vorlagen(int $klasseId): array
     return entwuerfe_in(vorlagen_ordner($klasseId));
 }
 
-/** Gives a participant every starter design of their class they do not have yet. Returns how many were copied. */
+/**
+ * Gives a participant every released starter design of their class they do not have yet (not those still waiting
+ * for a class date). Returns how many were copied.
+ */
 function vorlagen_geben(int $klasseId, string $kennung): int
 {
+    require_once __DIR__ . '/termine.php';
+    $freigaben = freigaben($klasseId, FREIGABE_VORLAGE);
     $n = 0;
     foreach (vorlagen($klasseId) as $v) {
+        if (isset($freigaben[$v['datei']])) {
+            continue;
+        }
         if (entwurf_kopieren(vorlagen_ordner($klasseId) . DIRECTORY_SEPARATOR . $v['datei'], benutzer_ordner($kennung))) {
             $n++;
         }

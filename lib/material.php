@@ -68,6 +68,14 @@ function material_liste(int $klasseId): array
     return $liste;
 }
 
+/** Course material the participants of a class see: without the files still waiting for a class date. */
+function material_sichtbar(int $klasseId): array
+{
+    require_once __DIR__ . '/termine.php';
+    $freigaben = freigaben($klasseId, FREIGABE_MATERIAL);
+    return array_values(array_filter(material_liste($klasseId), static fn(array $m): bool => freigegeben($freigaben, $m['datei'])));
+}
+
 /** Full path of one material file, or null when the class has no such file. */
 function material_pfad(int $klasseId, string $datei): ?string
 {

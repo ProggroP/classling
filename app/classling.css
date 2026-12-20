@@ -380,6 +380,14 @@ td form { display: inline; margin: 0; }
   text-align: center;
 }
 .fuss p { margin: 8px 0 0; }
+table.termine td:last-child { white-space: nowrap; }
+table.termine td:last-child > * { display: inline-block; vertical-align: top; }
+.termin-form input[type=date], .termin-form input[type=time] { padding: 6px 8px; }
+table.termine tr.vorbei { opacity: .6; }
+table.termine tr:last-child td { border-bottom: none; }
+.termin-form input[type=date], .termin-form input[type=time] { width: auto; flex: 0 0 auto; }
+.termin-liste { margin: 0; padding-left: 1.2em; }
+.termin-liste li { margin: 4px 0; }
 .fuss .versionen { font-size: 11px; opacity: .8; }
 select.schmal { flex: 0 1 auto; width: auto; }
 .sprachwahl { display: inline-flex; align-items: center; gap: 8px; }

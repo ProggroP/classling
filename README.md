@@ -9,6 +9,8 @@ used with the kind permission of layerling's author.
 
 - Teachers create classes with a short class code, add students by nickname (or let
   them join themselves), hand out starter designs and look at every student's work.
+- Class dates per class; course material and starter designs are released right away or
+  from a class date on.
 - Course material per class: teachers upload files (PDFs, pictures, models, anything but
   scripts), and only the students of that class see them on their start page.
 - Students log in with class code and nickname, no e-mail or password, and get their

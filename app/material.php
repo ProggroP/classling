@@ -18,7 +18,12 @@ if ($wer['rolle'] === 'lehrer') {
 } else {
     $darf = $klasseId === $wer['klasse_id'];
 }
-$pfad = $darf ? material_pfad($klasseId, (string) ($_GET['file'] ?? '')) : null;
+$datei = (string) ($_GET['file'] ?? '');
+if ($darf && $wer['rolle'] !== 'lehrer') {
+    // Participants get a file only once it is released (from its class date on).
+    $darf = in_array($datei, array_column(material_sichtbar($klasseId), 'datei'), true);
+}
+$pfad = $darf ? material_pfad($klasseId, $datei) : null;
 if ($pfad === null) {
     http_response_code(404);
     header('Content-Type: text/plain; charset=utf-8');

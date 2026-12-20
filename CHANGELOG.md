@@ -10,6 +10,13 @@ whose notes are the section below. How to make one: [README, Releases](README.md
 ## [Unreleased]
 
 ### Added
+- Class dates: teachers enter the dates of a class (date, start, optional end) on the class page;
+  participants see the coming ones on their start page.
+- Course material can be released right away or from a class date on. Until then participants
+  neither see nor download it. The release can be changed later for every file.
+- Starter designs can wait for a class date too: they are handed out to every participant when
+  the date begins (on the first request from then on), including those who joined meanwhile.
+- A date that files are still waiting for cannot be removed.
 - The page footer and the self-test show the classling and layerling versions of the build.
   `build.sh` records classling's from the git tag (`vendor/CLASSLING_VERSION.txt`).
 - This changelog, and a workflow that turns a pushed tag `vX.Y.Z` into a GitHub release.
