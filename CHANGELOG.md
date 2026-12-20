@@ -9,6 +9,8 @@ whose notes are the section below. How to make one: [README, Releases](README.md
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
 ### Added
 - Class dates: teachers enter the dates of a class (date, start, optional end) on the class page;
   participants see the coming ones on their start page.
@@ -21,13 +23,13 @@ whose notes are the section below. How to make one: [README, Releases](README.md
   mode, all features, or what the browser chose, and can show or hide single tools (JSON as in
   layerling's editor profiles). layerling's start page is now served by `index.php`, which puts
   in the profile of the participant's class; `public.htaccess` prefers it to `index.html`.
+- The page footer and the self-test show the classling and layerling versions of the build.
+  `build.sh` records classling's from the git tag (`vendor/CLASSLING_VERSION.txt`).
+- This changelog, and a workflow that turns a pushed tag `vX.Y.Z` into a GitHub release.
 
 ### Changed
 - layerling opens without its welcome guide, tablet hint and "newer version available" notice.
   Announcements are switched off when the export is built (`NEXT_PUBLIC_ANNOUNCEMENTS=off`).
-- The page footer and the self-test show the classling and layerling versions of the build.
-  `build.sh` records classling's from the git tag (`vendor/CLASSLING_VERSION.txt`).
-- This changelog, and a workflow that turns a pushed tag `vX.Y.Z` into a GitHub release.
 
 ## [1.0.0] - 2026-12-17
 
@@ -44,5 +46,6 @@ December 2026. Tested with layerling 1.204.0 and 1.207.0.
 - Login slips to print and cut, twelve to a page.
 - Plain PHP shared hosting (PHP ≥ 8.1, SQLite), English and German.
 
-[Unreleased]: https://github.com/ProggroP/classling/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/ProggroP/classling/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ProggroP/classling/releases/tag/v1.1.0
 [1.0.0]: https://github.com/ProggroP/classling/releases/tag/v1.0.0
